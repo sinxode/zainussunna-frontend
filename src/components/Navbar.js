@@ -11,16 +11,40 @@ import {
   MessageCircle,
   ArrowRight,
   Menu,
-  X
+  X,
+  Compass,
 } from "lucide-react";
 
 import "../styles/Navbar.scss";
+import { useCMS } from "../context/CMSContext";
+import { api } from "../services/api";
+
+const ICON_MAP = {
+  home: Home,
+  info: Info,
+  "book-open": BookOpen,
+  award: Award,
+  image: Image,
+  "graduation-cap": GraduationCap,
+  phone: Phone,
+};
+
+const DEFAULT_NAV_ITEMS = [
+  { name: "Home", path: "/", icon: Home },
+  { name: "About", path: "/about", icon: Info },
+  { name: "Programs", path: "/programs", icon: BookOpen },
+  { name: "Achievements", path: "/achievements", icon: Award },
+  { name: "Gallery", path: "/gallery", icon: Image },
+  { name: "Admissions", path: "/admissions", icon: GraduationCap },
+  { name: "Contact", path: "/contact", icon: Phone },
+];
 
 function Navbar() {
   const [scrolled, setScrolled] = React.useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const navigate = useNavigate();
   const location = useLocation();
+  const { navigation, settings } = useCMS();
 
   React.useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 50);
@@ -29,43 +53,66 @@ function Navbar() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const navItems = [
-    { name: "Home", path: "/", icon: Home },
-    { name: "About", path: "/about", icon: Info },
-    { name: "Programs", path: "/programs", icon: BookOpen },
-    { name: "Achievements", path: "/achievements", icon: Award },
-    { name: "Gallery", path: "/gallery", icon: Image },
-    { name: "Admissions", path: "/admissions", icon: GraduationCap },
-    { name: "Contact", path: "/contact", icon: Phone },
-  ];
+  const cmsHeader = navigation?.header;
+  const navItems =
+    Array.isArray(cmsHeader) && cmsHeader.length > 0
+      ? cmsHeader.map((item) => ({
+          name: item.label,
+          path: item.url,
+          target: item.target || "_self",
+          icon: ICON_MAP[(item.icon || "").toLowerCase()] || Compass,
+        }))
+      : DEFAULT_NAV_ITEMS;
+
+  const logoSrc = settings?.logo
+    ? api.getImageUrl(settings.logo)
+    : require("../assets/logos/logo.png");
+  const fullName = settings?.site_name || "Zainussunna Academy";
+  const nameParts = fullName.split(" ");
+  const brandFirst = nameParts[0] || "Zainussunna";
+  const brandSecond = nameParts.slice(1).join(" ") || "Academy";
+
+  const isExternal = (path, target) =>
+    target === "_blank" || /^https?:\/\//i.test(path || "");
 
   return (
     <header className={scrolled ? "scrolled" : ""}>
       <div className="container">
         <div className="logo" onClick={() => navigate("/")}>
-          <img src={require("../assets/logos/logo.png")} alt="Logo" />
+          <img src={logoSrc} alt={fullName} />
           <div className="academy-name">
-            <h1>Zainussunna</h1>
-            <h2>Academy</h2>
+            <h1>{brandFirst}</h1>
+            <h2>{brandSecond}</h2>
           </div>
         </div>
 
         <nav className="nav-menu">
           <ul>
             {navItems.map((item) => (
-              <li key={item.path}>
-                <Link
-                  className={`nav-a ${
-                    item.path === "/" 
-                      ? location.pathname === "/" 
-                      : location.pathname.startsWith(item.path) 
-                        ? "active" 
-                        : ""
-                  }`}
-                  to={item.path}
-                >
-                  {item.name}
-                </Link>
+              <li key={`${item.path}-${item.name}`}>
+                {isExternal(item.path, item.target) ? (
+                  <a
+                    className="nav-a"
+                    href={item.path}
+                    target={item.target === "_blank" ? "_blank" : undefined}
+                    rel={item.target === "_blank" ? "noopener noreferrer" : undefined}
+                  >
+                    {item.name}
+                  </a>
+                ) : (
+                  <Link
+                    className={`nav-a ${
+                      item.path === "/"
+                        ? location.pathname === "/"
+                        : location.pathname.startsWith(item.path)
+                          ? "active"
+                          : ""
+                    }`}
+                    to={item.path}
+                  >
+                    {item.name}
+                  </Link>
+                )}
               </li>
             ))}
           </ul>
@@ -90,10 +137,10 @@ function Navbar() {
       <div className={`mobile-menu-panel ${mobileMenuOpen ? "active" : ""}`}>
         <div className="mobile-menu-header">
           <div className="logo" onClick={() => { navigate("/"); setMobileMenuOpen(false); }}>
-            <img src={require("../assets/logos/logo.png")} alt="Logo" />
+            <img src={logoSrc} alt={fullName} />
             <div className="academy-name">
-              <h1>Zainussunna</h1>
-              <h2>Academy</h2>
+              <h1>{brandFirst}</h1>
+              <h2>{brandSecond}</h2>
             </div>
           </div>
           <button className="close-btn" onClick={() => setMobileMenuOpen(false)}>
@@ -103,33 +150,46 @@ function Navbar() {
         <nav className="mobile-nav">
           <ul>
             {navItems.map((item, index) => (
-              <li 
-                key={item.path} 
-                style={{ 
+              <li
+                key={`${item.path}-${item.name}`}
+                style={{
                   transitionDelay: mobileMenuOpen ? `${index * 50 + 100}ms` : "0ms",
                   opacity: mobileMenuOpen ? 1 : 0,
                   transform: mobileMenuOpen ? "translateX(0)" : "translateX(20px)"
                 }}
               >
-                <Link
-                  className={`nav-a ${
-                    item.path === "/" 
-                      ? location.pathname === "/" 
-                      : location.pathname.startsWith(item.path) 
-                        ? "active" 
-                        : ""
-                  }`}
-                  to={item.path}
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  <item.icon size={22} className="nav-icon" strokeWidth={1.5} />
-                  {item.name}
-                </Link>
+                {isExternal(item.path, item.target) ? (
+                  <a
+                    className="nav-a"
+                    href={item.path}
+                    target={item.target === "_blank" ? "_blank" : undefined}
+                    rel={item.target === "_blank" ? "noopener noreferrer" : undefined}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    <item.icon size={22} className="nav-icon" strokeWidth={1.5} />
+                    {item.name}
+                  </a>
+                ) : (
+                  <Link
+                    className={`nav-a ${
+                      item.path === "/"
+                        ? location.pathname === "/"
+                        : location.pathname.startsWith(item.path)
+                          ? "active"
+                          : ""
+                    }`}
+                    to={item.path}
+                    onClick={() => setMobileMenuOpen(false)}
+                  >
+                    <item.icon size={22} className="nav-icon" strokeWidth={1.5} />
+                    {item.name}
+                  </Link>
+                )}
               </li>
             ))}
           </ul>
         </nav>
-        <div className="mobile-menu-footer" style={{ 
+        <div className="mobile-menu-footer" style={{
           transitionDelay: mobileMenuOpen ? "500ms" : "0ms",
           opacity: mobileMenuOpen ? 1 : 0,
           transform: mobileMenuOpen ? "translateY(0)" : "translateY(20px)"

@@ -30,6 +30,7 @@ const PUBLIC_ENDPOINTS = [
   "/content/",
   "/health/",
   "/enquiries/",
+  "/cms/public/",
 ];
 
 class ApiService {
@@ -45,26 +46,14 @@ class ApiService {
     );
   }
 
-  // Utility to format image URLs with cache busting
+  // Utility to format image URLs cleanly without per-render cache-busting flicker
   getImageUrl(path) {
     if (!path) return null;
-    if (path.startsWith("data:")) return path;
+    if (path.startsWith("data:") || path.startsWith("blob:")) return path;
+    if (path.startsWith("http")) return path;
 
-    let finalUrl = path;
-    if (!path.startsWith("http")) {
-      // Get the base domain (everything before /api/)
-      const baseDomain = this.baseUrl.split("/api/")[0];
-      finalUrl = `${baseDomain}${path.startsWith("/") ? "" : "/"}${path}`;
-    }
-
-    // Add cache buster for production images to prevent stale rendering
-    // Only apply to backend-hosted images (containing /media/)
-    if (finalUrl.includes("/media/")) {
-      const separator = finalUrl.includes("?") ? "&" : "?";
-      return `${finalUrl}${separator}t=${new Date().getTime()}`;
-    }
-
-    return finalUrl;
+    const baseDomain = this.baseUrl.split("/api/")[0];
+    return `${baseDomain}${path.startsWith("/") ? "" : "/"}${path}`;
   }
 
   getHeaders(includeAuth = true) {
@@ -436,6 +425,36 @@ class ApiService {
   // Health Check - Public endpoint
   async healthCheck() {
     return this.request("/health/");
+  }
+
+  // CMS Public Published Endpoints
+  async getPublicHomepage() {
+    return this.request("/cms/public/homepage/", { auth: false });
+  }
+
+  async getPublicPage(slug) {
+    return this.request(`/cms/public/pages/${slug}/`, { auth: false });
+  }
+
+  async getPublicEvents(filters = {}) {
+    const params = new URLSearchParams(filters).toString();
+    return this.request(`/cms/public/events/${params ? `?${params}` : ""}`, { auth: false });
+  }
+
+  async getPublicNavigation() {
+    return this.request("/cms/public/navigation/", { auth: false });
+  }
+
+  async getPublicSiteSettings() {
+    return this.request("/cms/public/settings/", { auth: false });
+  }
+
+  async getPublicSEO(pageKey = "global") {
+    return this.request(`/cms/public/seo/?page_key=${encodeURIComponent(pageKey)}`, { auth: false });
+  }
+
+  async getPublicPreview(token) {
+    return this.request(`/cms/public/preview/?token=${encodeURIComponent(token)}`, { auth: false });
   }
 }
 

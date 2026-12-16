@@ -1,9 +1,8 @@
 import { render, screen } from '@testing-library/react';
 import App from './App';
 
-test('renders Zainussunna intro title', () => {
+test('renders Zainussunna academy homepage', () => {
   render(<App />);
-  const titleElement = screen.getByText(/Zainussunna/i);
-  expect(titleElement).toBeInTheDocument();
+  const titleElements = screen.getAllByText(/Zainussunna/i);
+  expect(titleElements.length).toBeGreaterThan(0);
 });
-

@@ -5,6 +5,8 @@ import Footer from "../components/Footer";
 import "../styles/About.scss";
 import { useScrollAnimation } from "../hooks/useScrollAnimation";
 import { useCountUp } from "../hooks/useCountUp";
+import { useSEO } from "../hooks/useSEO";
+import { api } from "../services/api";
 import {
   BookOpen,
   Target,
@@ -22,10 +24,22 @@ import {
 function About() {
   const [activeTab, setActiveTab] = useState("story");
   const navigate = useNavigate();
+  const [cmsPage, setCmsPage] = useState(null);
+
+  useSEO("about", {
+    title: cmsPage?.meta_title,
+    description: cmsPage?.meta_description,
+  });
 
   // Scroll to top on mount
   useEffect(() => {
     window.scrollTo(0, 0);
+    api
+      .getPublicPage("about")
+      .then((data) => setCmsPage(data))
+      .catch(() => {
+        // Fallback to existing static About copy cleanly
+      });
   }, []);
 
   // Animation refs
@@ -123,10 +137,10 @@ function About() {
             <div className="breadcrumbs animate-item delay-1">
               <a href="/">Home</a> <span>/</span> <span>About</span>
             </div>
-            <h1 className="animate-item delay-2">Our Mission & Legacy</h1>
+            <h1 className="animate-item delay-2">{cmsPage?.title || "Our Mission & Legacy"}</h1>
             <p className="animate-item delay-3">
-              Nurturing minds, building character, and preserving authentic
-              Islamic scholarship for the next generation of global leaders.
+              {cmsPage?.introduction ||
+                "Nurturing minds, building character, and preserving authentic Islamic scholarship for the next generation of global leaders."}
             </p>
           </div>
         </section>

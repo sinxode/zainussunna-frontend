@@ -1,8 +1,10 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import { api } from "../services/api";
+import { useCMS } from "../context/CMSContext";
+import { useSEO } from "../hooks/useSEO";
 import "../styles/Contact.scss";
 import { useScrollAnimation } from "../hooks/useScrollAnimation";
 import { 
@@ -23,7 +25,10 @@ import {
 const WHATSAPP_NUMBER = "919037601403";
 
 function Contact() {
+  useSEO("contact");
+  const { settings } = useCMS();
   const navigate = useNavigate();
+  const [programs, setPrograms] = useState([]);
   const [formData, setFormData] = useState({
     name: "",
     phone: "",
@@ -35,6 +40,26 @@ function Contact() {
   const [loading, setLoading] = useState(false);
   const [submitError, setSubmitError] = useState(null);
   const [submitSuccess, setSubmitSuccess] = useState(false);
+
+  useEffect(() => {
+    api
+      .getPrograms()
+      .then((res) => {
+        const list = res?.results || res || [];
+        if (Array.isArray(list)) setPrograms(list);
+      })
+      .catch(() => {});
+  }, []);
+
+  const contactPhone = settings?.contact_phone || "+91 90376 01403";
+  const whatsappRaw = (settings?.whatsapp_number || WHATSAPP_NUMBER).replace(/\D/g, "");
+  const addressLine = settings?.address_line || "Vadakkekkad";
+  const cityState = settings?.city_state || "Thrissur, Kerala, India";
+  const mapEmbedUrl =
+    settings?.map_embed_url ||
+    "https://www.google.com/maps?q=Nhamanghat%2C%20Vadakkekkad%2C%20Thrissur&output=embed";
+  const mapLinkUrl =
+    settings?.map_link_url || "https://maps.app.goo.gl/tcLKkQi1e9d59TS7A";
 
   // Scroll Reveal Refs
   const [heroRef, heroVisible] = useScrollAnimation({ threshold: 0.1 });
@@ -56,19 +81,27 @@ function Contact() {
     setSubmitSuccess(false);
 
     try {
+      const selectedProg = programs.find((p) => p.id === formData.program);
+      const isUuid = Boolean(selectedProg);
       await api.createEnquiry({
         name: formData.name,
         phone: formData.phone,
         email: formData.email || "",
-        program_interest: formData.program || null,
+        program_interest: isUuid ? formData.program : null,
+        tagged_programs: isUuid
+          ? [selectedProg.slug]
+          : formData.program
+          ? [formData.program]
+          : [],
         message: formData.message,
       });
 
       setSubmitSuccess(true);
       setFormData({ name: "", phone: "", email: "", program: "", message: "" });
 
-      const message = `*New Enquiry - Zainussunna Academy*\n\n*Name:* ${formData.name}\n*Phone:* ${formData.phone}\n*Email:* ${formData.email}\n*Program:* ${formData.program || "Not specified"}\n*Message:* ${formData.message}\n\nPlease contact me regarding admission.`;
-      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`, "_blank");
+      const programLabel = selectedProg ? selectedProg.name : formData.program || "Not specified";
+      const message = `*New Enquiry - Zainussunna Academy*\n\n*Name:* ${formData.name}\n*Phone:* ${formData.phone}\n*Email:* ${formData.email}\n*Program:* ${programLabel}\n*Message:* ${formData.message}\n\nPlease contact me regarding admission.`;
+      window.open(`https://wa.me/${whatsappRaw}?text=${encodeURIComponent(message)}`, "_blank");
     } catch (err) {
       setSubmitError("Failed to submit enquiry. Please try again or contact us via WhatsApp.");
     } finally {
@@ -81,36 +114,39 @@ function Contact() {
       icon: Phone,
       tag: "Phone",
       title: "Call Us",
-      value: "+91 90376 01403",
+      value: contactPhone,
       note: "Mon-Sat, 8:00 AM - 6:00 PM",
-      href: "tel:+919037601403",
+      href: `tel:${contactPhone.replace(/\s+/g, "")}`,
       highlight: false,
     },
     {
       icon: MessageCircle,
       tag: "WhatsApp",
       title: "WhatsApp",
-      value: "+91 90376 01403",
+      value: settings?.whatsapp_number || contactPhone,
       note: "Quick response guaranteed",
-      href: "https://wa.me/919037601403",
+      href: `https://wa.me/${whatsappRaw}`,
       highlight: true,
     },
     {
       icon: MapPin,
       tag: "Visit",
       title: "Visit Campus",
-      value: "Vadakkekkad",
-      note: "Thrissur, Kerala, India",
-      href: "https://maps.app.goo.gl/tcLKkQi1e9d59TS7A",
+      value: addressLine,
+      note: cityState,
+      href: mapLinkUrl,
       highlight: false,
     },
   ];
 
-  const workingHours = [
-    { day: "Monday - Friday", time: "8:00 AM - 6:00 PM" },
-    { day: "Saturday", time: "8:00 AM - 1:00 PM" },
-    { day: "Sunday", time: "Closed" },
-  ];
+  const workingHours =
+    Array.isArray(settings?.working_hours) && settings.working_hours.length > 0
+      ? settings.working_hours
+      : [
+          { day: "Monday - Friday", time: "8:00 AM - 6:00 PM" },
+          { day: "Saturday", time: "8:00 AM - 1:00 PM" },
+          { day: "Sunday", time: "Closed" },
+        ];
 
   const faqs = [
     {
@@ -132,9 +168,9 @@ function Contact() {
   ];
 
   const socialLinks = [
-    { icon: Facebook, label: "Facebook", href: "https://www.facebook.com/zainussunna_academy" },
-    { icon: Instagram, label: "Instagram", href: "https://www.instagram.com/zainussunna_academy" },
-    { icon: Youtube, label: "YouTube", href: "https://youtube.com/@zainussunnamedia" },
+    { icon: Facebook, label: "Facebook", href: settings?.social_links?.facebook || "https://www.facebook.com/zainussunna_academy" },
+    { icon: Instagram, label: "Instagram", href: settings?.social_links?.instagram || "https://www.instagram.com/zainussunna_academy" },
+    { icon: Youtube, label: "YouTube", href: settings?.social_links?.youtube || "https://youtube.com/@zainussunnamedia" },
   ];
 
   return (
@@ -231,9 +267,19 @@ function Contact() {
                         <label>Program Interest</label>
                         <select name="program" value={formData.program} onChange={handleChange}>
                           <option value="">Select a program</option>
-                          <option>Integrated Sharee'a</option>
-                          <option>Thahfeel-ul-Qur'an</option>
-                          <option>Both Programs</option>
+                          {programs.length > 0 ? (
+                            programs.map((p) => (
+                              <option key={p.id} value={p.id}>
+                                {p.name}
+                              </option>
+                            ))
+                          ) : (
+                            <>
+                              <option value="shareea">Integrated Sharee'a</option>
+                              <option value="thahfeez">Thahfeel-ul-Qur'an</option>
+                            </>
+                          )}
+                          <option value="both">Both Programs</option>
                         </select>
                       </div>
                     </div>
@@ -280,7 +326,7 @@ function Contact() {
                   <div className="emergency-content">
                     <h4><AlertCircle size={20} style={{ marginRight: '10px' }} /> Urgent Inquiries?</h4>
                     <p>Call us directly for immediate assistance</p>
-                    <a href="tel:+919037601403" className="emergency-link">+91 90376 01403</a>
+                    <a href={`tel:${contactPhone.replace(/\s+/g, "")}`} className="emergency-link">{contactPhone}</a>
                   </div>
                 </div>
               </div>
@@ -294,7 +340,7 @@ function Contact() {
             <div className="map-wrapper animate-item delay-1">
               <iframe
                 title="Zainussunna Academy Location"
-                src="https://www.google.com/maps?q=Nhamanghat%2C%20Vadakkekkad%2C%20Thrissur&output=embed"
+                src={mapEmbedUrl}
                 loading="lazy"
               ></iframe>
             </div>

@@ -5,12 +5,14 @@ import Loading from "../components/Loading";
 import Lightbox from "../components/Lightbox";
 import "../styles/Gallery.scss";
 import api from "../services/api";
+import { useSEO } from "../hooks/useSEO";
 import { useScrollAnimation } from "../hooks/useScrollAnimation";
 import { Maximize2, Play, Image as ImageIcon } from "lucide-react";
 
 const PER_PAGE = 12;
 
 function Gallery() {
+  useSEO("gallery");
   const [page, setPage] = useState(1);
   const [galleryItems, setGalleryItems] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -56,7 +58,7 @@ function Gallery() {
             ...item,
             image: api.getImageUrl(item.image)
           }))
-          .sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+          .sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0) || new Date(b.created_at) - new Date(a.created_at));
         if (results.length === 0) {
           throw new Error("No gallery items found");
         }

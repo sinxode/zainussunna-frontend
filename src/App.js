@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
 
 import Intro from "./pages/Intro";
@@ -13,6 +13,9 @@ import Faculty from "./pages/Faculty";
 import Legal from "./pages/Legal";
 import NotFound from "./components/NotFound";
 import ScrollToTop from "./components/ScrollToTop";
+import { CMSProvider } from "./context/CMSContext";
+
+const AdminRouter = lazy(() => import("./admin/AdminRouter"));
 
 function App() {
   const [showIntro, setShowIntro] = useState(false);
@@ -47,42 +50,54 @@ function App() {
     <>
       {showIntro && <Intro onDone={handleIntroDone} />}
       {!showIntro && (
-        <Router>
-          <ScrollToTop />
-          <Routes>
-            <Route
-              path="/"
-              element={
-                <Home key={introCompleted ? "home-viewed" : "home-first"} />
-              }
-            />
-            <Route path="/intro" element={<Intro onDone={() => {}} />} />
-            <Route path="/about" element={<About />} />
-            <Route path="/programs" element={<Programs />} />
-            <Route path="/achievements" element={<Achievements />} />
-            <Route path="/gallery" element={<Gallery />} />
-            <Route path="/admissions" element={<Admissions />} />
-            <Route path="/contact" element={<Contact />} />
-            <Route path="/faculty" element={<Faculty />} />
-            <Route
-              path="/privacy-policy"
-              element={<Legal slug="privacy-policy" />}
-            />
-            <Route
-              path="/terms-conditions"
-              element={<Legal slug="terms-conditions" />}
-            />
-            <Route
-              path="/refund-policy"
-              element={<Legal slug="refund-policy" />}
-            />
-            <Route
-              path="/shipping-policy"
-              element={<Legal slug="shipping-policy" />}
-            />
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Router>
+        <CMSProvider>
+          <Router>
+            <ScrollToTop />
+            <Routes>
+              <Route
+                path="/"
+                element={
+                  <Home key={introCompleted ? "home-viewed" : "home-first"} />
+                }
+              />
+              <Route path="/intro" element={<Intro onDone={() => {}} />} />
+              <Route path="/about" element={<About />} />
+              <Route path="/programs" element={<Programs />} />
+              <Route path="/achievements" element={<Achievements />} />
+              <Route path="/gallery" element={<Gallery />} />
+              <Route path="/admissions" element={<Admissions />} />
+              <Route path="/contact" element={<Contact />} />
+              <Route path="/faculty" element={<Faculty />} />
+              <Route
+                path="/privacy-policy"
+                element={<Legal slug="privacy-policy" />}
+              />
+              <Route
+                path="/terms-conditions"
+                element={<Legal slug="terms-conditions" />}
+              />
+              <Route
+                path="/refund-policy"
+                element={<Legal slug="refund-policy" />}
+              />
+              <Route
+                path="/shipping-policy"
+                element={<Legal slug="shipping-policy" />}
+              />
+              <Route path="/pages/:slug" element={<Legal />} />
+              <Route
+                path="/admin/*"
+                element={
+                  <Suspense fallback={null}>
+                    <AdminRouter />
+                  </Suspense>
+                }
+              />
+              <Route path="/:slug" element={<Legal />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Router>
+        </CMSProvider>
       )}
     </>
   );

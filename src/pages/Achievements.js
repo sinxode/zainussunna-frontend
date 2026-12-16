@@ -4,6 +4,7 @@ import Footer from "../components/Footer";
 import Loading from "../components/Loading";
 import "../styles/Achievements.scss";
 import api from "../services/api";
+import { useSEO } from "../hooks/useSEO";
 import { useScrollAnimation } from "../hooks/useScrollAnimation";
 import { 
   X, 
@@ -15,6 +16,7 @@ import {
 const PER_PAGE = 6;
 
 function Achievements() {
+  useSEO("achievements");
   const [page, setPage] = useState(1);
   const [active, setActive] = useState(null);
   const [achievements, setAchievements] = useState([]);
@@ -129,6 +131,8 @@ function Achievements() {
     { id: "hifz", label: "Hifz" },
     { id: "competition", label: "Competitions" },
   ];
+
+  const featuredAchievement = achievements.find((a) => a.is_featured);
 
   if (loading) {
     return <Loading message="Fetching Achievements..." />;
@@ -264,9 +268,10 @@ function Achievements() {
             <div className="featured-content">
               <div className="featured-text animate-item delay-1">
                 <span className="featured-label">Excellence Spotlight</span>
-                <h2>Distinguished Hifz Mastery</h2>
+                <h2>{featuredAchievement?.title || "Distinguished Hifz Mastery"}</h2>
                 <p>
-                  Our Thahfeel-ul-Qur'an program sets a benchmark in accuracy and spiritual dedication. 
+                  {featuredAchievement?.description ||
+                    "Our Thahfeel-ul-Qur'an program sets a benchmark in accuracy and spiritual dedication."}
                 </p>
                 <ul className="achievement-list">
                   <li>Structured 3-Year Intensive Track</li>
@@ -277,8 +282,8 @@ function Achievements() {
               </div>
               <div className="featured-image animate-item delay-2">
                 <img
-                  src={require("../assets/images/hifl.jpg")}
-                  alt="Hifz Program"
+                  src={featuredAchievement?.image || require("../assets/images/hifl.jpg")}
+                  alt={featuredAchievement?.title || "Hifz Program"}
                 />
                 <div className="image-badge">
                   <span className="badge-number">20+</span>

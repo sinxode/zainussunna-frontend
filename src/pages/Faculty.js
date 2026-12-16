@@ -3,11 +3,13 @@ import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
 import Loading from "../components/Loading";
 import { api } from "../services/api";
+import { useSEO } from "../hooks/useSEO";
 import "../styles/Faculty.scss";
 import { useScrollAnimation } from "../hooks/useScrollAnimation";
 import { Users, GraduationCap, Award, BookOpen } from "lucide-react";
 
 function Faculty() {
+  useSEO("faculty");
   const [facultyList, setFacultyList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);

@@ -1,0 +1,1272 @@
+// Admin UI Component Styles — Scoped strictly inside .za-admin-root
+
+.za-admin-root {
+  // Buttons
+  .za-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: $admin-control-md;
+    padding: 0 14px;
+    border-radius: $admin-radius-md;
+    font-family: $admin-font-body;
+    font-size: $admin-text-sm;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    border: 1px solid transparent;
+    background: transparent;
+    color: $admin-text-primary;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color $admin-transition, border-color $admin-transition, color $admin-transition, box-shadow $admin-transition, transform $admin-transition;
+
+    &:focus-visible {
+      outline: 2px solid $admin-accent;
+      outline-offset: 2px;
+    }
+
+    &:active:not(:disabled) {
+      transform: translateY(0.5px);
+    }
+
+    &:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    &.za-btn-sm {
+      height: $admin-control-sm;
+      padding: 0 10px;
+      font-size: $admin-text-xs;
+      gap: 6px;
+    }
+
+    &.za-btn-lg {
+      height: $admin-control-lg;
+      padding: 0 18px;
+      font-size: $admin-text-base;
+    }
+
+    &.za-btn-icon {
+      width: $admin-control-md;
+      padding: 0;
+      &.za-btn-sm {
+        width: $admin-control-sm;
+      }
+      &.za-btn-lg {
+        width: $admin-control-lg;
+      }
+    }
+
+    &.za-btn-primary {
+      background-color: $admin-accent;
+      color: $admin-accent-contrast;
+      border-color: $admin-accent;
+      box-shadow: $admin-shadow-xs;
+
+      &:hover:not(:disabled) {
+        background-color: $admin-accent-hover;
+        border-color: $admin-accent-hover;
+      }
+    }
+
+    &.za-btn-secondary {
+      background-color: $admin-surface;
+      color: $admin-text-primary;
+      border-color: $admin-border;
+      box-shadow: $admin-shadow-xs;
+
+      &:hover:not(:disabled) {
+        background-color: $admin-surface-subtle;
+        border-color: $admin-border-strong;
+      }
+    }
+
+    &.za-btn-ghost {
+      background-color: transparent;
+      color: $admin-text-secondary;
+      border-color: transparent;
+
+      &:hover:not(:disabled) {
+        background-color: $admin-surface-hover;
+        color: $admin-text-primary;
+      }
+    }
+
+    &.za-btn-destructive {
+      background-color: $admin-danger-text;
+      color: $admin-accent-contrast;
+      border-color: $admin-danger-text;
+
+      &:hover:not(:disabled) {
+        background-color: #911c12;
+        border-color: #911c12;
+      }
+    }
+
+    &.za-btn-destructive-outline {
+      background-color: $admin-surface;
+      color: $admin-danger-text;
+      border-color: $admin-danger-border;
+
+      &:hover:not(:disabled) {
+        background-color: $admin-danger-bg;
+      }
+    }
+  }
+
+  // Form Controls
+  .za-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .za-label {
+    font-family: $admin-font-body;
+    font-size: $admin-text-sm;
+    font-weight: 500;
+    color: $admin-text-secondary;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+
+    .za-required {
+      color: $admin-danger-text;
+    }
+  }
+
+  .za-input-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+  }
+
+  .za-input-icon-left {
+    position: absolute;
+    left: 12px;
+    color: $admin-text-muted;
+    pointer-events: none;
+    display: inline-flex;
+  }
+
+  .za-input-icon-right {
+    position: absolute;
+    right: 10px;
+    color: $admin-text-muted;
+    display: inline-flex;
+  }
+
+  .za-input,
+  .za-select,
+  .za-textarea {
+    width: 100%;
+    font-family: $admin-font-body;
+    font-size: $admin-text-base;
+    color: $admin-text-primary;
+    background-color: $admin-surface;
+    border: 1px solid $admin-border;
+    border-radius: $admin-radius-md;
+    transition: border-color $admin-transition, box-shadow $admin-transition, background-color $admin-transition;
+
+    &::placeholder {
+      color: $admin-text-subtle;
+    }
+
+    &:hover:not(:disabled) {
+      border-color: $admin-border-strong;
+    }
+
+    &:focus {
+      outline: none;
+      border-color: $admin-accent;
+      box-shadow: 0 0 0 3px rgba(23, 23, 23, 0.08);
+    }
+
+    &:disabled {
+      background-color: $admin-surface-subtle;
+      color: $admin-text-muted;
+      cursor: not-allowed;
+    }
+
+    &.is-error {
+      border-color: $admin-danger-text;
+      &:focus {
+        box-shadow: 0 0 0 3px rgba(180, 35, 24, 0.1);
+      }
+    }
+  }
+
+  .za-input,
+  .za-select {
+    height: $admin-control-md;
+    padding: 0 12px;
+
+    &.za-input-lg {
+      height: $admin-control-lg;
+    }
+
+    &.has-left-icon {
+      padding-left: 36px;
+    }
+
+    &.has-right-icon {
+      padding-right: 36px;
+    }
+  }
+
+  .za-select-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+
+    .za-select {
+      appearance: none;
+      padding-right: 34px;
+      cursor: pointer;
+    }
+
+    .za-select-chevron {
+      position: absolute;
+      right: 10px;
+      color: $admin-text-muted;
+      pointer-events: none;
+    }
+  }
+
+  .za-textarea {
+    padding: 10px 12px;
+    min-height: 96px;
+    resize: vertical;
+    line-height: 1.5;
+  }
+
+  .za-hint {
+    font-size: $admin-text-xs;
+    color: $admin-text-muted;
+    line-height: 1.4;
+  }
+
+  .za-error-text {
+    font-size: $admin-text-xs;
+    color: $admin-danger-text;
+    line-height: 1.4;
+  }
+
+  // Panels & Cards
+  .za-panel {
+    background-color: $admin-surface;
+    border: 1px solid $admin-border;
+    border-radius: $admin-radius-lg;
+    box-shadow: $admin-shadow-xs;
+  }
+
+  .za-panel-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 20px;
+    border-bottom: 1px solid $admin-border-subtle;
+    flex-wrap: wrap;
+  }
+
+  .za-panel-title {
+    font-family: $admin-font-heading;
+    font-size: $admin-text-lg;
+    font-weight: 600;
+    color: $admin-text-primary;
+    line-height: 1.3;
+    margin: 0;
+  }
+
+  .za-panel-subtitle {
+    font-size: $admin-text-sm;
+    color: $admin-text-muted;
+    margin: 4px 0 0;
+    line-height: 1.45;
+  }
+
+  .za-panel-body {
+    padding: 20px;
+  }
+
+  .za-panel-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 20px;
+    border-top: 1px solid $admin-border-subtle;
+    background-color: $admin-surface-subtle;
+    border-bottom-left-radius: $admin-radius-lg;
+    border-bottom-right-radius: $admin-radius-lg;
+  }
+
+  // Stat Cards
+  .za-stat-card {
+    background-color: $admin-surface;
+    border: 1px solid $admin-border;
+    border-radius: $admin-radius-lg;
+    padding: 18px 20px;
+    box-shadow: $admin-shadow-xs;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color $admin-transition, box-shadow $admin-transition;
+
+    &:hover {
+      border-color: $admin-border-strong;
+      box-shadow: $admin-shadow-sm;
+    }
+
+    .za-stat-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .za-stat-label {
+      font-size: $admin-text-sm;
+      font-weight: 500;
+      color: $admin-text-muted;
+    }
+
+    .za-stat-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: $admin-radius-md;
+      background-color: $admin-bg-main;
+      border: 1px solid $admin-border;
+      color: $admin-text-secondary;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .za-stat-value {
+      font-family: $admin-font-heading;
+      font-size: 26px;
+      font-weight: 700;
+      color: $admin-text-primary;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .za-stat-meta {
+      font-size: $admin-text-xs;
+      color: $admin-text-muted;
+    }
+  }
+
+  // Badges
+  .za-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: $admin-radius-pill;
+    font-size: $admin-text-xs;
+    font-weight: 500;
+    border: 1px solid transparent;
+    white-space: nowrap;
+
+    &.za-badge-neutral {
+      background-color: $admin-bg-main;
+      color: $admin-text-secondary;
+      border-color: $admin-border;
+    }
+
+    &.za-badge-success {
+      background-color: $admin-success-bg;
+      color: $admin-success-text;
+      border-color: $admin-success-border;
+    }
+
+    &.za-badge-warning {
+      background-color: $admin-warning-bg;
+      color: $admin-warning-text;
+      border-color: $admin-warning-border;
+    }
+
+    &.za-badge-danger {
+      background-color: $admin-danger-bg;
+      color: $admin-danger-text;
+      border-color: $admin-danger-border;
+    }
+
+    &.za-badge-dark {
+      background-color: $admin-accent;
+      color: $admin-accent-contrast;
+      border-color: $admin-accent;
+    }
+
+    .za-badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: currentColor;
+    }
+  }
+
+  // Tabs
+  .za-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    background-color: $admin-bg-main;
+    border: 1px solid $admin-border;
+    border-radius: $admin-radius-md;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .za-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 12px;
+    border-radius: $admin-radius-sm;
+    font-family: $admin-font-body;
+    font-size: $admin-text-sm;
+    font-weight: 500;
+    color: $admin-text-muted;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all $admin-transition;
+
+    &:hover {
+      color: $admin-text-primary;
+    }
+
+    &.is-active {
+      background-color: $admin-surface;
+      color: $admin-text-primary;
+      box-shadow: $admin-shadow-xs;
+    }
+
+    .za-tab-count {
+      font-size: $admin-text-2xs;
+      padding: 1px 6px;
+      border-radius: $admin-radius-pill;
+      background-color: $admin-bg-main;
+      color: $admin-text-secondary;
+    }
+  }
+
+  // Dropdown Menu
+  .za-dropdown {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .za-dropdown-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 200px;
+    background-color: $admin-surface;
+    border: 1px solid $admin-border;
+    border-radius: $admin-radius-lg;
+    box-shadow: $admin-shadow-lg;
+    padding: 6px;
+    z-index: 60;
+    animation: zaFadeSlideDown 150ms ease-out;
+
+    &.is-left {
+      right: auto;
+      left: 0;
+    }
+
+    &.is-up {
+      top: auto;
+      bottom: calc(100% + 6px);
+    }
+  }
+
+  .za-dropdown-header {
+    padding: 8px 10px 6px;
+    border-bottom: 1px solid $admin-border-subtle;
+    margin-bottom: 4px;
+
+    .za-dropdown-title {
+      font-size: $admin-text-sm;
+      font-weight: 600;
+      color: $admin-text-primary;
+    }
+
+    .za-dropdown-sub {
+      font-size: $admin-text-xs;
+      color: $admin-text-muted;
+    }
+  }
+
+  .za-dropdown-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 10px;
+    border: none;
+    background: transparent;
+    border-radius: $admin-radius-sm;
+    font-family: $admin-font-body;
+    font-size: $admin-text-sm;
+    font-weight: 400;
+    color: $admin-text-secondary;
+    text-align: left;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color $admin-transition, color $admin-transition;
+
+    &:hover {
+      background-color: $admin-surface-subtle;
+      color: $admin-text-primary;
+    }
+
+    &.is-danger {
+      color: $admin-danger-text;
+      &:hover {
+        background-color: $admin-danger-bg;
+      }
+    }
+  }
+
+  .za-dropdown-divider {
+    height: 1px;
+    background-color: $admin-border-subtle;
+    margin: 4px 0;
+  }
+
+  // Tooltip
+  .za-tooltip-wrap {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .za-tooltip-bubble {
+    position: absolute;
+    bottom: calc(100% + 6px);
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: $admin-accent;
+    color: $admin-accent-contrast;
+    font-size: $admin-text-xs;
+    font-weight: 500;
+    padding: 5px 9px;
+    border-radius: $admin-radius-sm;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 80;
+    box-shadow: $admin-shadow-md;
+  }
+
+  // Dialog
+  .za-dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(23, 23, 23, 0.42);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 100;
+    animation: zaFadeIn 160ms ease-out;
+  }
+
+  .za-dialog {
+    width: 100%;
+    max-width: 520px;
+    max-height: calc(100vh - 32px);
+    background-color: $admin-surface;
+    border: 1px solid $admin-border;
+    border-radius: $admin-radius-xl;
+    box-shadow: $admin-shadow-lg;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: zaScaleIn 180ms cubic-bezier(0.16, 1, 0.3, 1);
+
+    &.za-dialog-lg {
+      max-width: 720px;
+    }
+
+    &.za-dialog-sm {
+      max-width: 420px;
+    }
+  }
+
+  .za-dialog-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 20px;
+    border-bottom: 1px solid $admin-border-subtle;
+
+    .za-dialog-title {
+      font-family: $admin-font-heading;
+      font-size: $admin-text-xl;
+      font-weight: 600;
+      color: $admin-text-primary;
+      margin: 0;
+    }
+
+    .za-dialog-desc {
+      font-size: $admin-text-sm;
+      color: $admin-text-muted;
+      margin: 4px 0 0;
+    }
+  }
+
+  .za-dialog-body {
+    padding: 20px;
+    overflow-y: auto;
+  }
+
+  .za-dialog-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 20px;
+    border-top: 1px solid $admin-border-subtle;
+    background-color: $admin-surface-subtle;
+  }
+
+  // Data Table
+  .za-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .za-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: $admin-text-sm;
+
+    thead th {
+      padding: 11px 16px;
+      font-size: $admin-text-xs;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: $admin-text-muted;
+      background-color: $admin-surface-subtle;
+      border-bottom: 1px solid $admin-border;
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 13px 16px;
+      color: $admin-text-secondary;
+      border-bottom: 1px solid $admin-border-subtle;
+      vertical-align: middle;
+    }
+
+    tbody tr {
+      transition: background-color $admin-transition;
+
+      &:last-child td {
+        border-bottom: none;
+      }
+
+      &.is-clickable {
+        cursor: pointer;
+      }
+
+      &:hover {
+        background-color: $admin-surface-subtle;
+      }
+    }
+  }
+
+  .za-table-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border-top: 1px solid $admin-border-subtle;
+    font-size: $admin-text-xs;
+    color: $admin-text-muted;
+    flex-wrap: wrap;
+  }
+
+  // States
+  .za-state-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 48px 24px;
+    gap: 10px;
+
+    .za-state-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: $admin-radius-lg;
+      background-color: $admin-bg-main;
+      border: 1px solid $admin-border;
+      color: $admin-text-secondary;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 4px;
+
+      &.is-error {
+        background-color: $admin-danger-bg;
+        border-color: $admin-danger-border;
+        color: $admin-danger-text;
+      }
+    }
+
+    .za-state-title {
+      font-family: $admin-font-heading;
+      font-size: $admin-text-lg;
+      font-weight: 600;
+      color: $admin-text-primary;
+      margin: 0;
+    }
+
+    .za-state-desc {
+      font-size: $admin-text-sm;
+      color: $admin-text-muted;
+      max-width: 400px;
+      margin: 0;
+      line-height: 1.5;
+    }
+
+    .za-state-actions {
+      margin-top: 8px;
+      display: flex;
+      gap: 8px;
+    }
+  }
+
+  .za-spinner {
+    animation: zaSpin 800ms linear infinite;
+  }
+
+  .za-skeleton {
+    background: linear-gradient(90deg, $admin-bg-main 25%, #EFE9DF 50%, $admin-bg-main 75%);
+    background-size: 200% 100%;
+    border-radius: $admin-radius-sm;
+    animation: zaShimmer 1.4s ease-in-out infinite;
+  }
+
+  // Toast Stack
+  .za-toast-stack {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 120;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 380px;
+    width: calc(100vw - 32px);
+    pointer-events: none;
+  }
+
+  .za-toast {
+    pointer-events: auto;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 12px 14px;
+    background-color: $admin-surface;
+    border: 1px solid $admin-border;
+    border-radius: $admin-radius-lg;
+    box-shadow: $admin-shadow-lg;
+    animation: zaFadeSlideUp 180ms ease-out;
+
+    .za-toast-icon {
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    &.is-success .za-toast-icon {
+      color: $admin-success-text;
+    }
+
+    &.is-error .za-toast-icon {
+      color: $admin-danger-text;
+    }
+
+    &.is-warning .za-toast-icon {
+      color: $admin-warning-text;
+    }
+
+    &.is-info .za-toast-icon {
+      color: $admin-text-primary;
+    }
+
+    .za-toast-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .za-toast-title {
+      font-size: $admin-text-sm;
+      font-weight: 600;
+      color: $admin-text-primary;
+      line-height: 1.35;
+    }
+
+    .za-toast-desc {
+      font-size: $admin-text-xs;
+      color: $admin-text-muted;
+      margin-top: 2px;
+      line-height: 1.4;
+    }
+  }
+}
+
+@keyframes zaFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes zaScaleIn {
+  from { opacity: 0; transform: scale(0.97) translateY(4px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes zaFadeSlideDown {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes zaFadeSlideUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes zaSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes zaShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.za-admin-root {
+  // Switch
+  .za-switch {
+    position: relative;
+    width: 38px;
+    height: 22px;
+    border-radius: $admin-radius-pill;
+    border: 1px solid $admin-border-strong;
+    background-color: $admin-bg-main;
+    padding: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color $admin-transition, border-color $admin-transition;
+
+    .za-switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background-color: $admin-surface;
+      box-shadow: $admin-shadow-xs;
+      transition: transform $admin-transition;
+    }
+
+    &.is-checked {
+      background-color: $admin-accent;
+      border-color: $admin-accent;
+
+      .za-switch-thumb {
+        transform: translateX(16px);
+      }
+    }
+
+    &:focus-visible {
+      outline: 2px solid $admin-accent;
+      outline-offset: 2px;
+    }
+  }
+
+  // Filter Toolbar
+  .za-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 20px;
+    border-bottom: 1px solid $admin-border-subtle;
+    flex-wrap: wrap;
+  }
+
+  .za-toolbar-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    flex: 1;
+    min-width: 240px;
+  }
+
+  // Form Layout Helpers
+  .za-form-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .za-form-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+
+    @media (max-width: $admin-bp-sm) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  // Image Field & Media Picker
+  .za-image-field-box {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px;
+    border: 1px solid $admin-border;
+    border-radius: $admin-radius-md;
+    background-color: $admin-surface-subtle;
+    flex-wrap: wrap;
+  }
+
+  .za-image-preview-frame {
+    width: 76px;
+    height: 76px;
+    border-radius: $admin-radius-md;
+    border: 1px solid $admin-border;
+    background-color: $admin-surface;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  .za-media-picker-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+
+  .za-media-picker-card {
+    border: 1px solid $admin-border;
+    border-radius: $admin-radius-md;
+    background-color: $admin-surface;
+    overflow: hidden;
+    padding: 0;
+    cursor: pointer;
+    text-align: left;
+    transition: border-color $admin-transition, box-shadow $admin-transition;
+
+    &:hover {
+      border-color: $admin-accent;
+      box-shadow: $admin-shadow-sm;
+    }
+
+    .za-media-thumb {
+      height: 100px;
+      background-color: $admin-bg-main;
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+
+    .za-media-meta {
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .za-media-title {
+      font-size: $admin-text-xs;
+      font-weight: 500;
+      color: $admin-text-primary;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .za-media-check {
+      color: $admin-text-muted;
+      flex-shrink: 0;
+    }
+  }
+
+  // Media Grid & Gallery Cards
+  .za-asset-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 16px;
+    padding: 20px;
+  }
+
+  .za-asset-card {
+    border: 1px solid $admin-border;
+    border-radius: $admin-radius-lg;
+    background-color: $admin-surface;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: border-color $admin-transition, box-shadow $admin-transition;
+
+    &:hover {
+      border-color: $admin-border-strong;
+      box-shadow: $admin-shadow-sm;
+    }
+
+    .za-asset-thumb {
+      height: 148px;
+      background-color: $admin-bg-main;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+
+    .za-asset-body {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .za-asset-footer {
+      padding: 10px 14px;
+      border-top: 1px solid $admin-border-subtle;
+      background-color: $admin-surface-subtle;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+  }
+
+  // Repeater / Section Block Cards
+  .za-block-card {
+    border: 1px solid $admin-border;
+    border-radius: $admin-radius-lg;
+    background-color: $admin-surface;
+    overflow: hidden;
+
+    .za-block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background-color: $admin-surface-subtle;
+      border-bottom: 1px solid $admin-border-subtle;
+      flex-wrap: wrap;
+    }
+
+    .za-block-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+  }
+
+  // 3-Panel Advanced Page Editor
+  .za-editor-shell {
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr) 320px;
+    gap: 16px;
+    align-items: start;
+
+    &.is-right-collapsed {
+      grid-template-columns: 260px minmax(0, 1fr);
+    }
+
+    @media (max-width: 1240px) {
+      grid-template-columns: 230px minmax(0, 1fr) 290px;
+    }
+
+    @media (max-width: $admin-bp-lg) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .za-editor-sidebar-panel {
+    position: sticky;
+    top: calc($admin-topbar-height + 16px);
+    max-height: calc(100vh - $admin-topbar-height - 32px);
+    overflow-y: auto;
+
+    @media (max-width: $admin-bp-lg) {
+      position: static;
+      max-height: none;
+    }
+  }
+
+  .za-section-nav-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 10px;
+    border-radius: $admin-radius-md;
+    border: 1px solid $admin-border-subtle;
+    background-color: $admin-surface;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color $admin-transition, border-color $admin-transition;
+
+    &:hover {
+      background-color: $admin-surface-subtle;
+      border-color: $admin-border;
+    }
+
+    &.is-active {
+      background-color: $admin-bg-main;
+      border-color: $admin-accent;
+    }
+
+    &.is-dragging {
+      opacity: 0.55;
+    }
+  }
+
+  // Rich Text Editor Toolbar
+  .za-rte-wrap {
+    border: 1px solid $admin-border;
+    border-radius: $admin-radius-md;
+    background-color: $admin-surface;
+    overflow: hidden;
+
+    &:focus-within {
+      border-color: $admin-accent;
+      box-shadow: 0 0 0 3px rgba(23, 23, 23, 0.08);
+    }
+  }
+
+  .za-rte-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 8px;
+    background-color: $admin-surface-subtle;
+    border-bottom: 1px solid $admin-border-subtle;
+    flex-wrap: wrap;
+  }
+
+  .za-rte-btn {
+    height: 28px;
+    min-width: 28px;
+    padding: 0 7px;
+    border: 1px solid transparent;
+    border-radius: $admin-radius-sm;
+    background: transparent;
+    color: $admin-text-secondary;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    &:hover {
+      background-color: $admin-surface;
+      border-color: $admin-border;
+      color: $admin-text-primary;
+    }
+  }
+
+  .za-rte-editor {
+    min-height: 150px;
+    padding: 12px 14px;
+    font-family: $admin-font-body;
+    font-size: $admin-text-base;
+    line-height: 1.6;
+    color: $admin-text-primary;
+    outline: none;
+
+    h2, h3 {
+      font-family: $admin-font-heading;
+      margin: 10px 0 6px;
+    }
+
+    p {
+      margin: 0 0 8px;
+    }
+
+    ul, ol {
+      padding-left: 20px;
+      margin: 6px 0;
+    }
+  }
+
+  .za-progress-bar {
+    height: 5px;
+    width: 100%;
+    background-color: $admin-bg-main;
+    border-radius: $admin-radius-pill;
+    overflow: hidden;
+
+    .za-progress-fill {
+      height: 100%;
+      background-color: $admin-accent;
+      transition: width 120ms linear;
+    }
+  }
+
+  .za-editor-mobile-only {
+    display: none;
+    @media (max-width: $admin-bp-lg) {
+      display: block;
+    }
+  }
+
+  .za-editor-panel-hidden-mobile {
+    @media (max-width: $admin-bp-lg) {
+      display: none !important;
+    }
+  }
+}
