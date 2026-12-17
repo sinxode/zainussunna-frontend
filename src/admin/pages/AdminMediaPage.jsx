@@ -3,7 +3,7 @@ import {
   Copy,
   FileText,
   FolderOpen,
-  Grid,
+  LayoutGrid,
   List,
   Trash2,
   Upload,
@@ -23,6 +23,7 @@ import {
   Panel,
   SearchInput,
   Select,
+  Tabs,
   Textarea,
   useToast,
 } from "../components/ui";
@@ -182,15 +183,15 @@ export const AdminMediaPage = () => {
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       <PageHeader
         title="Media Library"
-        subtitle="Upload, organize, inspect usage, and manage reusable Academy images and documents."
+        subtitle="Upload, organize, inspect references, and reuse Academy images and documents."
         actions={
           <>
-            <div style={{ display: "inline-flex", border: "1px solid #E7DED0", borderRadius: 8, overflow: "hidden" }}>
+            <div style={{ display: "inline-flex", border: "1px solid var(--za-border)", borderRadius: 10, overflow: "hidden" }}>
               <Button
                 size="sm"
                 variant={viewMode === "grid" ? "primary" : "ghost"}
                 iconOnly
-                icon={<Grid size={14} />}
+                icon={<LayoutGrid size={14} />}
                 onClick={() => setViewMode("grid")}
                 aria-label="Grid view"
               />
@@ -221,12 +222,21 @@ export const AdminMediaPage = () => {
 
       <Panel>
         <div className="za-toolbar">
-          <div className="za-toolbar-group">
-            <div style={{ minWidth: 220, flex: 1, maxWidth: 320 }}>
+          <Tabs
+            activeTab={mediaType}
+            onChange={setMediaType}
+            tabs={[
+              { id: "all", label: "All Files" },
+              { id: "image", label: "Images" },
+              { id: "document", label: "Documents" },
+            ]}
+          />
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", flex: 1, justifyContent: "flex-end" }}>
+            <div style={{ minWidth: 200, maxWidth: 280, flex: 1 }}>
               <SearchInput
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search files by title or alt text..."
+                placeholder="Search title or alt text..."
               />
             </div>
             <div style={{ width: 155 }}>
@@ -234,17 +244,6 @@ export const AdminMediaPage = () => {
                 value={folder}
                 onChange={(e) => setFolder(e.target.value)}
                 options={FOLDERS}
-              />
-            </div>
-            <div style={{ width: 150 }}>
-              <Select
-                value={mediaType}
-                onChange={(e) => setMediaType(e.target.value)}
-                options={[
-                  { value: "all", label: "All types" },
-                  { value: "image", label: "Images" },
-                  { value: "document", label: "Documents" },
-                ]}
               />
             </div>
           </div>
@@ -272,12 +271,12 @@ export const AdminMediaPage = () => {
                   {asset.media_type === "image" ? (
                     <img src={cmsApi.getMediaUrl(asset.url)} alt={asset.alt_text || asset.title} />
                   ) : (
-                    <FileText size={32} style={{ color: "#6E655A" }} />
+                    <FileText size={32} style={{ color: "var(--za-fg-secondary)" }} />
                   )}
                 </div>
                 <div className="za-asset-body">
-                  <div style={{ fontWeight: 600, fontSize: 13 }}>{asset.title}</div>
-                  <div style={{ fontSize: 12, color: "#6E655A" }}>
+                  <div style={{ fontWeight: 600, fontSize: 13, color: "var(--za-fg)" }}>{asset.title}</div>
+                  <div style={{ fontSize: 12, color: "var(--za-fg-secondary)" }}>
                     {asset.folder} · {formatBytes(asset.file_size)}
                     {asset.width ? ` · ${asset.width}×${asset.height}` : ""}
                   </div>
@@ -318,9 +317,9 @@ export const AdminMediaPage = () => {
                       style={{
                         width: 40,
                         height: 40,
-                        borderRadius: 8,
-                        backgroundColor: "#F5F1EA",
-                        border: "1px solid #E7DED0",
+                        borderRadius: 10,
+                        backgroundColor: "var(--za-bg)",
+                        border: "1px solid var(--za-border)",
                         overflow: "hidden",
                         display: "flex",
                         alignItems: "center",
@@ -338,8 +337,8 @@ export const AdminMediaPage = () => {
                       )}
                     </div>
                     <div>
-                      <div style={{ fontWeight: 600 }}>{row.title}</div>
-                      <div style={{ fontSize: 12, color: "#6E655A" }}>{row.mime_type}</div>
+                      <div style={{ fontWeight: 600, color: "var(--za-fg)" }}>{row.title}</div>
+                      <div style={{ fontSize: 12, color: "var(--za-fg-secondary)" }}>{row.mime_type}</div>
                     </div>
                   </div>
                 ),
@@ -407,13 +406,13 @@ export const AdminMediaPage = () => {
                   width: "100%",
                   maxHeight: 240,
                   objectFit: "contain",
-                  borderRadius: 10,
-                  backgroundColor: "#F5F1EA",
-                  border: "1px solid #E7DED0",
+                  borderRadius: 12,
+                  backgroundColor: "var(--za-bg)",
+                  border: "1px solid var(--za-border)",
                 }}
               />
             )}
-            <div style={{ display: "flex", gap: 12, flexWrap: "wrap", fontSize: 12, color: "#6E655A" }}>
+            <div style={{ display: "flex", gap: 12, flexWrap: "wrap", fontSize: 12, color: "var(--za-fg-secondary)" }}>
               <span>Size: {formatBytes(selected.file_size)}</span>
               {selected.width && <span>Dimensions: {selected.width}×{selected.height}px</span>}
               <span>Type: {selected.mime_type || selected.media_type}</span>
@@ -455,16 +454,16 @@ export const AdminMediaPage = () => {
                 />
               </label>
             </div>
-            <div style={{ padding: 12, borderRadius: 8, backgroundColor: "#FAF7F2", border: "1px solid #E7DED0" }}>
-              <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 4 }}>
+            <div style={{ padding: 12, borderRadius: 10, backgroundColor: "var(--za-surface-secondary)", border: "1px solid var(--za-border)" }}>
+              <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 4, color: "var(--za-fg)" }}>
                 Referenced in CMS ({usageRefs.length})
               </div>
               {usageRefs.length === 0 ? (
-                <div style={{ fontSize: 12, color: "#6E655A" }}>
+                <div style={{ fontSize: 12, color: "var(--za-fg-secondary)" }}>
                   No pages, homepage sections, or settings currently reference this file.
                 </div>
               ) : (
-                <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12, color: "#29251F" }}>
+                <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12, color: "var(--za-fg-secondary)" }}>
                   {usageRefs.map((ref, idx) => (
                     <li key={idx}>
                       {ref.type}: {ref.label}

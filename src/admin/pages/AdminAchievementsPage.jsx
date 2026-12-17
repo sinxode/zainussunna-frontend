@@ -1,12 +1,12 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { Plus, Trash2, Trophy, ExternalLink } from "lucide-react";
+import { Plus, Trash2, Trophy, ExternalLink, Star, Calendar } from "lucide-react";
 import { cmsApi } from "../services/cmsApi";
 import {
   Badge,
   Button,
   ConfirmDialog,
-  DataTable,
   Dialog,
+  EmptyState,
   ErrorState,
   ImageField,
   Input,
@@ -16,6 +16,7 @@ import {
   SearchInput,
   Select,
   Switch,
+  Tabs,
   Textarea,
   useToast,
 } from "../components/ui";
@@ -146,14 +147,16 @@ export const AdminAchievementsPage = () => {
     }
   };
 
+  const totalPages = Math.max(1, Math.ceil(totalCount / 20));
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       <PageHeader
         title="Achievements"
-        subtitle="Manage student milestones, awards, featured highlights, and display order."
+        subtitle="Showcase student milestones, awards, featured highlights, and recognition order."
         actions={
           <>
-            <a href="/achievements" target="_blank" rel="noopener noreferrer" className="za-btn za-btn-secondary za-btn-sm">
+            <a href={cmsApi.getPublicSiteUrl("/achievements")} target="_blank" rel="noopener noreferrer" className="za-btn za-btn-secondary za-btn-sm">
               <span>Preview Achievements</span>
               <ExternalLink size={14} />
             </a>
@@ -164,34 +167,68 @@ export const AdminAchievementsPage = () => {
         }
       />
 
+      {!loading && !error && items.some((i) => i.is_featured) && (() => {
+        const featured = items.find((i) => i.is_featured);
+        return (
+          <section className="za-spotlight-banner">
+            <div className="za-spotlight-media">
+              {featured.image ? (
+                <img src={cmsApi.getMediaUrl(featured.image)} alt={featured.title} />
+              ) : (
+                <Trophy size={32} style={{ color: "var(--za-accent-deep)" }} />
+              )}
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                <Badge variant="accent">
+                  <Star size={11} />
+                  <span>Featured Spotlight</span>
+                </Badge>
+                <Badge variant="neutral">{featured.category}</Badge>
+                <span style={{ fontSize: 12, color: "var(--za-fg-muted)" }}>{featured.date}</span>
+              </div>
+              <h2 style={{ fontFamily: '"DMSans", sans-serif', fontSize: 19, fontWeight: 700, color: "var(--za-fg)" }}>
+                {featured.title}
+              </h2>
+              {featured.description && (
+                <p style={{ fontSize: 13.5, color: "var(--za-fg-secondary)", lineHeight: 1.5 }}>
+                  {featured.description}
+                </p>
+              )}
+              <div>
+                <Button size="sm" variant="secondary" onClick={() => openEdit(featured)}>
+                  Edit Featured Milestone
+                </Button>
+              </div>
+            </div>
+          </section>
+        );
+      })()}
+
       <Panel>
         <div className="za-toolbar">
-          <div className="za-toolbar-group">
-            <div style={{ minWidth: 220, flex: 1, maxWidth: 320 }}>
-              <SearchInput
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setPage(1);
-                }}
-                placeholder="Search achievements..."
-              />
-            </div>
-            <div style={{ width: 170 }}>
-              <Select
-                value={category}
-                onChange={(e) => {
-                  setCategory(e.target.value);
-                  setPage(1);
-                }}
-                options={[
-                  { value: "all", label: "All categories" },
-                  { value: "academic", label: "Academic" },
-                  { value: "hifz", label: "Hifz Completion" },
-                  { value: "competition", label: "Competition" },
-                ]}
-              />
-            </div>
+          <Tabs
+            activeTab={category}
+            onChange={(val) => {
+              setCategory(val);
+              setPage(1);
+            }}
+            tabs={[
+              { id: "all", label: "All Categories" },
+              { id: "academic", label: "Academic" },
+              { id: "hifz", label: "Hifz Completion" },
+              { id: "competition", label: "Competition" },
+            ]}
+          />
+          <div style={{ minWidth: 220, flex: 1, maxWidth: 300 }}>
+            <SearchInput
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Search achievements..."
+            />
           </div>
         </div>
 
@@ -199,90 +236,104 @@ export const AdminAchievementsPage = () => {
           <PageSkeleton rows={4} />
         ) : error ? (
           <ErrorState description={error} onRetry={loadAchievements} />
-        ) : (
-          <DataTable
-            columns={[
-              {
-                key: "title",
-                label: "Achievement",
-                render: (row) => (
-                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <div
-                      style={{
-                        width: 44,
-                        height: 44,
-                        borderRadius: 8,
-                        backgroundColor: "#F5F1EA",
-                        border: "1px solid #E7DED0",
-                        overflow: "hidden",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        flexShrink: 0,
-                      }}
-                    >
-                      {row.image ? (
-                        <img
-                          src={cmsApi.getMediaUrl(row.image)}
-                          alt={row.title}
-                          style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                        />
-                      ) : (
-                        <Trophy size={16} style={{ color: "#6E655A" }} />
-                      )}
-                    </div>
-                    <div>
-                      <div style={{ fontWeight: 600, color: "#171717" }}>{row.title}</div>
-                      <div style={{ fontSize: 12, color: "#6E655A" }}>
-                        {row.category} · {row.date}
-                      </div>
-                    </div>
-                  </div>
-                ),
-              },
-              {
-                key: "status",
-                label: "Status",
-                render: (row) => (
-                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                    <Badge variant={row.status === "published" && row.is_visible ? "success" : "warning"} dot>
-                      {row.status === "published" && row.is_visible ? "Visible" : "Hidden / Draft"}
-                    </Badge>
-                    {row.is_featured && <Badge variant="dark">Featured</Badge>}
-                  </div>
-                ),
-              },
-              { key: "display_order", label: "Order" },
-              {
-                key: "actions",
-                label: "",
-                align: "right",
-                render: (row) => (
-                  <div style={{ display: "inline-flex", gap: 6 }} onClick={(e) => e.stopPropagation()}>
-                    <Button size="sm" variant="secondary" onClick={() => openEdit(row)}>
-                      Edit
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      iconOnly
-                      icon={<Trash2 size={14} />}
-                      onClick={() => setDeleteTarget(row)}
-                      aria-label="Delete achievement"
-                    />
-                  </div>
-                ),
-              },
-            ]}
-            data={items}
-            onRowClick={openEdit}
-            pagination={{
-              page,
-              totalPages: Math.max(1, Math.ceil(totalCount / 20)),
-              totalItems: totalCount,
-              onPageChange: setPage,
-            }}
+        ) : items.length === 0 ? (
+          <EmptyState
+            icon={<Trophy size={22} />}
+            title="No achievements found"
+            description="Add an academy achievement or milestone to feature it on the public website."
+            action={
+              <Button variant="primary" size="sm" icon={<Plus size={14} />} onClick={openCreate}>
+                Add Achievement
+              </Button>
+            }
           />
+        ) : (
+          <>
+            <div className="za-card-grid">
+              {items.map((row) => (
+                <div key={row.id} className="za-showcase-card">
+                  <div className="za-showcase-media">
+                    {row.image ? (
+                      <img src={cmsApi.getMediaUrl(row.image)} alt={row.title} />
+                    ) : (
+                      <Trophy size={28} style={{ color: "var(--za-fg-muted)" }} />
+                    )}
+                    <div className="za-showcase-badge-tl">
+                      <Badge variant={row.status === "published" && row.is_visible ? "success" : "warning"} dot>
+                        {row.status === "published" && row.is_visible ? "Visible" : "Hidden / Draft"}
+                      </Badge>
+                    </div>
+                    {row.is_featured && (
+                      <div className="za-showcase-badge-tr">
+                        <Badge variant="accent">
+                          <Star size={10} />
+                          <span>Featured</span>
+                        </Badge>
+                      </div>
+                    )}
+                  </div>
+                  <div className="za-showcase-body">
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+                      <Badge variant="neutral">{row.category}</Badge>
+                      <span style={{ fontSize: 11.5, color: "var(--za-fg-muted)", display: "inline-flex", alignItems: "center", gap: 4 }}>
+                        <Calendar size={12} /> {row.date}
+                      </span>
+                    </div>
+                    <div style={{ fontWeight: 700, fontSize: 15, color: "var(--za-fg)", fontFamily: '"DMSans", sans-serif' }}>
+                      {row.title}
+                    </div>
+                    {row.description && (
+                      <p
+                        style={{
+                          fontSize: 12.5,
+                          color: "var(--za-fg-secondary)",
+                          lineHeight: 1.45,
+                          display: "-webkit-box",
+                          WebkitLineClamp: 3,
+                          WebkitBoxOrient: "vertical",
+                          overflow: "hidden",
+                        }}
+                      >
+                        {row.description}
+                      </p>
+                    )}
+                  </div>
+                  <div className="za-showcase-footer">
+                    <span style={{ fontSize: 12, color: "var(--za-fg-muted)" }}>
+                      Order #{row.display_order ?? 0}
+                    </span>
+                    <div style={{ display: "inline-flex", gap: 6 }}>
+                      <Button size="sm" variant="secondary" onClick={() => openEdit(row)}>
+                        Edit
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        iconOnly
+                        icon={<Trash2 size={14} />}
+                        onClick={() => setDeleteTarget(row)}
+                        aria-label="Delete achievement"
+                      />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {totalPages > 1 && (
+              <div className="za-table-pagination">
+                <span>Page {page} of {totalPages} · {totalCount} total</span>
+                <div style={{ display: "flex", gap: 6 }}>
+                  <Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>
+                    Previous
+                  </Button>
+                  <Button size="sm" variant="secondary" disabled={page >= totalPages} onClick={() => setPage((p) => p + 1)}>
+                    Next
+                  </Button>
+                </div>
+              </div>
+            )}
+          </>
         )}
       </Panel>
 

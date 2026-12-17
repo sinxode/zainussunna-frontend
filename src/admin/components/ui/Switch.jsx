@@ -27,12 +27,12 @@ export const Switch = ({ checked = false, onChange, label, hint, disabled = fals
       {(label || hint) && (
         <span style={{ display: "flex", flexDirection: "column" }}>
           {label && (
-            <span style={{ fontSize: 13, fontWeight: 500, color: "#171717" }}>
+            <span style={{ fontSize: 13, fontWeight: 500, color: "var(--za-fg)" }}>
               {label}
             </span>
           )}
           {hint && (
-            <span style={{ fontSize: 12, color: "#6E655A" }}>{hint}</span>
+            <span style={{ fontSize: 12, color: "var(--za-fg-secondary)" }}>{hint}</span>
           )}
         </span>
       )}

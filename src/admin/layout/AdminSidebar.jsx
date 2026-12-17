@@ -8,6 +8,7 @@ import {
   X,
 } from "lucide-react";
 import logoImg from "../../assets/logos/logo.png";
+import { cmsApi } from "../services/cmsApi";
 import { ADMIN_NAV_GROUPS } from "./navigationConfig";
 import { Button, Dropdown, Tooltip } from "../components/ui";
 
@@ -16,6 +17,7 @@ export const AdminSidebar = ({
   mobileOpen,
   onCloseMobile,
   user,
+  counts = {},
   onRequestLogout,
 }) => {
   const navigate = useNavigate();
@@ -86,6 +88,11 @@ export const AdminSidebar = ({
               <div className="za-nav-group-label">{group.label}</div>
               {group.items.map((item) => {
                 const Icon = item.icon;
+                const badgeCount =
+                  item.countKey && typeof counts?.[item.countKey] === "number"
+                    ? counts[item.countKey]
+                    : null;
+
                 const linkEl = (
                   <NavLink
                     key={item.id}
@@ -97,8 +104,11 @@ export const AdminSidebar = ({
                     }
                     aria-label={item.label}
                   >
-                    <Icon size={17} strokeWidth={1.85} className="za-nav-icon" />
+                    <Icon size={18} strokeWidth={1.85} className="za-nav-icon" />
                     <span className="za-nav-label">{item.label}</span>
+                    {badgeCount !== null && badgeCount > 0 && (
+                      <span className="za-nav-badge">{badgeCount}</span>
+                    )}
                   </NavLink>
                 );
 
@@ -120,7 +130,7 @@ export const AdminSidebar = ({
             direction="up"
             header={{
               title: user?.name || user?.username || "Administrator",
-              subtitle: user?.email || "Super Admin",
+              subtitle: user?.email || user?.role_label || "Super Admin",
             }}
             trigger={({ toggle }) => (
               <button
@@ -137,7 +147,7 @@ export const AdminSidebar = ({
                     {user?.name || user?.username || "Administrator"}
                   </span>
                   <span className="za-user-role">
-                    {user?.roleLabel || "Super Admin"}
+                    {user?.role_label || "Super Admin"}
                   </span>
                 </span>
                 <ChevronsUpDown
@@ -148,7 +158,7 @@ export const AdminSidebar = ({
             )}
             items={[
               {
-                label: "Account & Security",
+                label: "Account Settings",
                 icon: <ShieldCheck size={15} />,
                 onClick: () => {
                   onCloseMobile();
@@ -158,7 +168,7 @@ export const AdminSidebar = ({
               {
                 label: "Visit Website",
                 icon: <ExternalLink size={15} />,
-                href: "/",
+                href: cmsApi.getPublicSiteUrl("/"),
                 external: true,
               },
               { divider: true },

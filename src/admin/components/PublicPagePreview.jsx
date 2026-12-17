@@ -10,7 +10,7 @@ export const PublicPagePreview = ({ pageForm, sections = [] }) => {
   return (
     <div
       style={{
-        border: "1px solid #E7DED0",
+        border: "1px solid var(--za-border)",
         borderRadius: 12,
         overflow: "hidden",
         backgroundColor: "#F9F9F7",

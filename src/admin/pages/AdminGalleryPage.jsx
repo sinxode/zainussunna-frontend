@@ -16,6 +16,7 @@ import {
   SearchInput,
   Select,
   Switch,
+  Tabs,
   Textarea,
   useToast,
 } from "../components/ui";
@@ -198,10 +199,10 @@ export const AdminGalleryPage = () => {
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       <PageHeader
         title="Gallery"
-        subtitle="Upload single or multiple campus photographs, organize categories, and manage captions."
+        subtitle="Curate campus photography, manage image categories, alt text, and display sequence."
         actions={
           <>
-            <a href="/gallery" target="_blank" rel="noopener noreferrer" className="za-btn za-btn-secondary za-btn-sm">
+            <a href={cmsApi.getPublicSiteUrl("/gallery")} target="_blank" rel="noopener noreferrer" className="za-btn za-btn-secondary za-btn-sm">
               <span>Preview Gallery</span>
               <ExternalLink size={14} />
             </a>
@@ -226,30 +227,33 @@ export const AdminGalleryPage = () => {
 
       <Panel>
         <div className="za-toolbar">
-          <div className="za-toolbar-group">
-            <div style={{ minWidth: 220, flex: 1, maxWidth: 320 }}>
+          <Tabs
+            activeTab={categoryFilter}
+            onChange={setCategoryFilter}
+            tabs={[
+              { id: "all", label: "All Photos" },
+              ...GALLERY_CATEGORIES.map((c) => ({ id: c.value, label: c.label })),
+            ]}
+          />
+          <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", flex: 1, justifyContent: "flex-end" }}>
+            <div style={{ minWidth: 200, maxWidth: 280, flex: 1 }}>
               <SearchInput
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search photos by title or caption..."
+                placeholder="Search title or caption..."
               />
             </div>
-            <div style={{ width: 165 }}>
-              <Select
-                value={categoryFilter}
-                onChange={(e) => setCategoryFilter(e.target.value)}
-                options={[{ value: "all", label: "All categories" }, ...GALLERY_CATEGORIES]}
-              />
-            </div>
-          </div>
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <span style={{ fontSize: 12, color: "#6E655A" }}>Bulk upload category:</span>
-            <div style={{ width: 140 }}>
-              <Select
-                value={bulkCategory}
-                onChange={(e) => setBulkCategory(e.target.value)}
-                options={GALLERY_CATEGORIES}
-              />
+            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+              <span style={{ fontSize: 12, color: "var(--za-fg-secondary)", whiteSpace: "nowrap" }}>
+                Bulk target:
+              </span>
+              <div style={{ width: 132 }}>
+                <Select
+                  value={bulkCategory}
+                  onChange={(e) => setBulkCategory(e.target.value)}
+                  options={GALLERY_CATEGORIES}
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -272,31 +276,60 @@ export const AdminGalleryPage = () => {
         ) : (
           <div className="za-asset-grid">
             {items.map((item, idx) => (
-              <div key={item.id} className="za-asset-card">
-                <div className="za-asset-thumb" style={{ aspectRatio: "4 / 3", height: "auto" }}>
+              <div key={item.id} className="za-gallery-card">
+                <div className="za-gallery-media">
                   <img
                     src={cmsApi.getMediaUrl(item.image)}
                     alt={item.alt_text || item.title || "Gallery photo"}
                   />
+                  <div className="za-gallery-overlay">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      iconOnly
+                      icon={<Eye size={13} />}
+                      onClick={() => setPreviewItem(item)}
+                      aria-label="Preview photo"
+                    />
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      iconOnly
+                      icon={<Edit2 size={13} />}
+                      onClick={() => openEdit(item)}
+                      aria-label="Edit photo"
+                    />
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      iconOnly
+                      icon={<Trash2 size={13} />}
+                      onClick={() => setDeleteTarget(item)}
+                      aria-label="Delete photo"
+                    />
+                  </div>
                 </div>
                 <div className="za-asset-body">
-                  <div style={{ fontWeight: 600, fontSize: 13, color: "#171717" }}>
+                  <div style={{ fontWeight: 600, fontSize: 13.5, color: "var(--za-fg)" }}>
                     {item.title || "Untitled Photo"}
                   </div>
                   <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                     <Badge variant="neutral">{item.category}</Badge>
-                    <Badge variant={item.is_visible && item.status === "published" ? "success" : "warning"}>
+                    <Badge variant={item.is_visible && item.status === "published" ? "success" : "warning"} dot>
                       {item.is_visible && item.status === "published" ? "Visible" : "Hidden"}
                     </Badge>
                   </div>
                   {item.caption && (
-                    <div style={{ fontSize: 12, color: "#6E655A", lineHeight: 1.4 }}>
+                    <div style={{ fontSize: 12, color: "var(--za-fg-secondary)", lineHeight: 1.4 }}>
                       {item.caption.slice(0, 72)}
                       {item.caption.length > 72 ? "..." : ""}
                     </div>
                   )}
                 </div>
                 <div className="za-asset-footer">
+                  <span style={{ fontSize: 11.5, color: "var(--za-fg-muted)" }}>
+                    Position #{idx + 1}
+                  </span>
                   <div style={{ display: "flex", gap: 2 }}>
                     <Button
                       size="sm"
@@ -315,32 +348,6 @@ export const AdminGalleryPage = () => {
                       onClick={() => handleMove(idx, 1)}
                       icon={<ArrowRight size={13} />}
                       aria-label="Move later"
-                    />
-                  </div>
-                  <div style={{ display: "flex", gap: 4 }}>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      iconOnly
-                      icon={<Eye size={14} />}
-                      onClick={() => setPreviewItem(item)}
-                      aria-label="Preview"
-                    />
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      iconOnly
-                      icon={<Edit2 size={14} />}
-                      onClick={() => openEdit(item)}
-                      aria-label="Edit"
-                    />
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      iconOnly
-                      icon={<Trash2 size={14} />}
-                      onClick={() => setDeleteTarget(item)}
-                      aria-label="Delete"
                     />
                   </div>
                 </div>
@@ -441,8 +448,8 @@ export const AdminGalleryPage = () => {
                 width: "100%",
                 maxHeight: "60vh",
                 objectFit: "contain",
-                borderRadius: 10,
-                backgroundColor: "#F5F1EA",
+                borderRadius: 12,
+                backgroundColor: "var(--za-bg)",
               }}
             />
             {previewItem.caption && <p>{previewItem.caption}</p>}

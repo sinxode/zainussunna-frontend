@@ -61,11 +61,23 @@ class CMSApiService {
     return `${origin}${path.startsWith("/") ? "" : "/"}${path}`;
   }
 
-  async ensureCsrf() {
+  getPublicSiteUrl(path = "/") {
+    const cleanPath = path.startsWith("/") ? path : `/${path}`;
+    if (typeof window !== "undefined" && /^admin\./i.test(window.location.hostname)) {
+      const publicHost = window.location.hostname.replace(/^admin\./i, "");
+      return `${window.location.protocol}//${publicHost}${cleanPath}`;
+    }
+    return cleanPath;
+  }
+
+  async ensureCsrf(force = false) {
     const cookieToken = getCookie("csrftoken");
-    if (cookieToken) {
+    if (!force && cookieToken) {
       this.csrfToken = cookieToken;
       return cookieToken;
+    }
+    if (!force && this.csrfToken) {
+      return this.csrfToken;
     }
     const res = await fetch(`${this.baseUrl}/cms/auth/csrf/`, {
       method: "GET",
@@ -92,7 +104,7 @@ class CMSApiService {
     }
 
     if (isUnsafe) {
-      const csrf = getCookie("csrftoken") || (await this.ensureCsrf());
+      const csrf = await this.ensureCsrf();
       if (csrf) {
         headers["X-CSRFToken"] = csrf;
       }
@@ -111,6 +123,17 @@ class CMSApiService {
 
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
+      const csrfDetail = String(data.detail || "").toLowerCase();
+      if (
+        response.status === 403 &&
+        isUnsafe &&
+        !options._csrfRetried &&
+        csrfDetail.includes("csrf")
+      ) {
+        this.csrfToken = "";
+        await this.ensureCsrf(true);
+        return this.request(endpoint, { ...options, _csrfRetried: true });
+      }
       const message =
         data.error ||
         data.detail ||
@@ -175,15 +198,16 @@ class CMSApiService {
   }
 
   async login(username, password) {
-    await this.ensureCsrf();
     return this.request("/cms/auth/login/", {
       method: "POST",
       body: JSON.stringify({ username, password }),
     });
   }
 
-  logout() {
-    return this.request("/cms/auth/logout/", { method: "POST" });
+  async logout() {
+    const res = await this.request("/cms/auth/logout/", { method: "POST" });
+    this.csrfToken = "";
+    return res;
   }
 
   changePassword(payload) {

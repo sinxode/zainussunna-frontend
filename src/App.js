@@ -88,7 +88,24 @@ function App() {
               <Route
                 path="/admin/*"
                 element={
-                  <Suspense fallback={null}>
+                  <Suspense
+                    fallback={
+                      <div
+                        style={{
+                          minHeight: "100vh",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          backgroundColor: "#F7F8F6",
+                          color: "#626A62",
+                          fontFamily: '"Inter", system-ui, sans-serif',
+                          fontSize: 14,
+                        }}
+                      >
+                        Loading CMS workspace...
+                      </div>
+                    }
+                  >
                     <AdminRouter />
                   </Suspense>
                 }

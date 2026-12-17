@@ -1,6 +1,15 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Plus, Trash2, BookOpen, ExternalLink } from "lucide-react";
+import {
+  Plus,
+  Trash2,
+  BookOpen,
+  ExternalLink,
+  LayoutGrid,
+  List as ListIcon,
+  Clock,
+  GraduationCap,
+} from "lucide-react";
 import { cmsApi } from "../services/cmsApi";
 import {
   Badge,
@@ -8,6 +17,7 @@ import {
   ConfirmDialog,
   DataTable,
   Dialog,
+  EmptyState,
   ErrorState,
   ImageField,
   Input,
@@ -17,6 +27,7 @@ import {
   SearchInput,
   Select,
   Switch,
+  Tabs,
   Textarea,
   useToast,
 } from "../components/ui";
@@ -55,8 +66,10 @@ export const AdminProgramsPage = () => {
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [ordering, setOrdering] = useState("display_order");
+  const [viewMode, setViewMode] = useState("grid");
 
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [dialogTab, setDialogTab] = useState("basics");
   const [editingId, setEditingId] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
@@ -89,6 +102,7 @@ export const AdminProgramsPage = () => {
     if (searchParams.get("create") === "1") {
       setEditingId(null);
       setForm(EMPTY_FORM);
+      setDialogTab("basics");
       setDialogOpen(true);
       setSearchParams({}, { replace: true });
     }
@@ -97,6 +111,7 @@ export const AdminProgramsPage = () => {
   const openCreate = () => {
     setEditingId(null);
     setForm(EMPTY_FORM);
+    setDialogTab("basics");
     setDialogOpen(true);
   };
 
@@ -124,6 +139,7 @@ export const AdminProgramsPage = () => {
       imageUrl: row.image || "",
       imageFile: null,
     });
+    setDialogTab("basics");
     setDialogOpen(true);
   };
 
@@ -205,10 +221,10 @@ export const AdminProgramsPage = () => {
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       <PageHeader
         title="Programs"
-        subtitle="Manage academic programs, curriculum, eligibility, FAQs, and admission age rules."
+        subtitle="Manage academic programs, curriculum, eligibility, FAQs, and admission age criteria."
         actions={
           <>
-            <a href="/programs" target="_blank" rel="noopener noreferrer" className="za-btn za-btn-secondary za-btn-sm">
+            <a href={cmsApi.getPublicSiteUrl("/programs")} target="_blank" rel="noopener noreferrer" className="za-btn za-btn-secondary za-btn-sm">
               <span>Preview Programs</span>
               <ExternalLink size={14} />
             </a>
@@ -246,7 +262,7 @@ export const AdminProgramsPage = () => {
                 ]}
               />
             </div>
-            <div style={{ width: 165 }}>
+            <div style={{ width: 195 }}>
               <Select
                 value={ordering}
                 onChange={(e) => setOrdering(e.target.value)}
@@ -258,12 +274,134 @@ export const AdminProgramsPage = () => {
               />
             </div>
           </div>
+
+          <div style={{ display: "inline-flex", border: "1px solid var(--za-border)", borderRadius: 10, overflow: "hidden" }}>
+            <Button
+              size="sm"
+              variant={viewMode === "grid" ? "primary" : "ghost"}
+              iconOnly
+              icon={<LayoutGrid size={15} />}
+              onClick={() => setViewMode("grid")}
+              aria-label="Cards view"
+            />
+            <Button
+              size="sm"
+              variant={viewMode === "table" ? "primary" : "ghost"}
+              iconOnly
+              icon={<ListIcon size={15} />}
+              onClick={() => setViewMode("table")}
+              aria-label="Table view"
+            />
+          </div>
         </div>
 
         {loading ? (
           <PageSkeleton rows={4} />
         ) : error ? (
           <ErrorState description={error} onRetry={loadPrograms} />
+        ) : programs.length === 0 ? (
+          <EmptyState
+            icon={<BookOpen size={22} />}
+            title="No programs found"
+            description="Add an academic program track to manage its curriculum, eligibility, and FAQs."
+            action={
+              <Button variant="primary" size="sm" icon={<Plus size={14} />} onClick={openCreate}>
+                Add Program
+              </Button>
+            }
+          />
+        ) : viewMode === "grid" ? (
+          <div className="za-card-grid">
+            {programs.map((row) => (
+              <div key={row.id} className="za-showcase-card">
+                <div className="za-showcase-media">
+                  {row.image ? (
+                    <img src={cmsApi.getMediaUrl(row.image)} alt={row.name} />
+                  ) : (
+                    <BookOpen size={28} style={{ color: "var(--za-fg-muted)" }} />
+                  )}
+                  <div className="za-showcase-badge-tl">
+                    <Badge variant={row.status === "published" ? "success" : "warning"} dot>
+                      {row.status}
+                    </Badge>
+                  </div>
+                  <div className="za-showcase-badge-tr">
+                    <Badge variant={row.is_active ? "accent" : "danger"}>
+                      {row.is_active ? "Admissions Open" : "Closed"}
+                    </Badge>
+                  </div>
+                </div>
+                <div className="za-showcase-body">
+                  <div>
+                    <div style={{ fontSize: 16, fontWeight: 700, color: "var(--za-fg)", fontFamily: '"DMSans", sans-serif' }}>
+                      {row.name}
+                    </div>
+                    <div style={{ fontSize: 12.5, color: "var(--za-fg-secondary)", marginTop: 2 }}>
+                      /{row.slug} {row.subtitle ? `· ${row.subtitle}` : ""}
+                    </div>
+                  </div>
+                  {row.short_description && (
+                    <p style={{ fontSize: 13, color: "var(--za-fg-secondary)", lineHeight: 1.45 }}>
+                      {row.short_description}
+                    </p>
+                  )}
+                  {Array.isArray(row.curriculum) && row.curriculum.length > 0 && (
+                    <div style={{ display: "flex", gap: 5, flexWrap: "wrap", paddingTop: 2 }}>
+                      {row.curriculum.slice(0, 3).map((topic, tIdx) => (
+                        <span
+                          key={tIdx}
+                          style={{
+                            fontSize: 11,
+                            padding: "2px 8px",
+                            borderRadius: 9999,
+                            backgroundColor: "var(--za-surface-tertiary)",
+                            color: "var(--za-fg-secondary)",
+                            fontWeight: 500,
+                          }}
+                        >
+                          {topic}
+                        </span>
+                      ))}
+                      {row.curriculum.length > 3 && (
+                        <span style={{ fontSize: 11, color: "var(--za-fg-muted)", padding: "2px 4px" }}>
+                          +{row.curriculum.length - 3} more
+                        </span>
+                      )}
+                    </div>
+                  )}
+                  <div style={{ display: "flex", gap: 12, flexWrap: "wrap", fontSize: 12, color: "var(--za-fg-muted)", marginTop: "auto", paddingTop: 4 }}>
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                      <GraduationCap size={13} /> {row.min_age}–{row.max_age} yrs
+                    </span>
+                    {(row.duration || row.config?.duration) && (
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                        <Clock size={13} /> {row.duration || row.config?.duration}
+                      </span>
+                    )}
+                    <span>{Array.isArray(row.curriculum) ? row.curriculum.length : 0} subjects</span>
+                  </div>
+                </div>
+                <div className="za-showcase-footer">
+                  <span style={{ fontSize: 12, color: "var(--za-fg-muted)" }}>
+                    Order #{row.display_order ?? 0}
+                  </span>
+                  <div style={{ display: "inline-flex", gap: 6 }}>
+                    <Button size="sm" variant="secondary" onClick={() => openEdit(row)}>
+                      Edit Program
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      iconOnly
+                      icon={<Trash2 size={14} />}
+                      onClick={() => setDeleteTarget(row)}
+                      aria-label="Delete program"
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         ) : (
           <DataTable
             columns={[
@@ -276,9 +414,9 @@ export const AdminProgramsPage = () => {
                       style={{
                         width: 40,
                         height: 40,
-                        borderRadius: 8,
-                        backgroundColor: "#F5F1EA",
-                        border: "1px solid #E7DED0",
+                        borderRadius: 10,
+                        backgroundColor: "var(--za-bg)",
+                        border: "1px solid var(--za-border)",
                         overflow: "hidden",
                         display: "flex",
                         alignItems: "center",
@@ -293,12 +431,12 @@ export const AdminProgramsPage = () => {
                           style={{ width: "100%", height: "100%", objectFit: "cover" }}
                         />
                       ) : (
-                        <BookOpen size={16} style={{ color: "#6E655A" }} />
+                        <BookOpen size={16} style={{ color: "var(--za-fg-muted)" }} />
                       )}
                     </div>
                     <div>
-                      <div style={{ fontWeight: 600, color: "#171717" }}>{row.name}</div>
-                      <div style={{ fontSize: 12, color: "#6E655A" }}>
+                      <div style={{ fontWeight: 600, color: "var(--za-fg)" }}>{row.name}</div>
+                      <div style={{ fontSize: 12, color: "var(--za-fg-secondary)" }}>
                         /{row.slug} {row.subtitle ? `· ${row.subtitle}` : ""}
                       </div>
                     </div>
@@ -318,7 +456,7 @@ export const AdminProgramsPage = () => {
                     <Badge variant={row.status === "published" ? "success" : "warning"} dot>
                       {row.status}
                     </Badge>
-                    <Badge variant={row.is_active ? "neutral" : "danger"}>
+                    <Badge variant={row.is_active ? "accent" : "danger"}>
                       {row.is_active ? "Admissions Open" : "Inactive"}
                     </Badge>
                   </div>
@@ -374,194 +512,217 @@ export const AdminProgramsPage = () => {
           </>
         }
       >
-        <form className="za-form-stack" onSubmit={handleSave}>
-          <div className="za-form-row">
-            <Input
-              label="Program Name"
-              required
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-            />
-            <Input
-              label="Slug"
-              required
-              value={form.slug}
-              onChange={(e) => setForm({ ...form, slug: e.target.value })}
-            />
-          </div>
-          <div className="za-form-row">
-            <Input
-              label="Subtitle"
-              value={form.subtitle}
-              onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
-            />
-            <Input
-              label="Duration"
-              placeholder="e.g. 4-6 Years"
-              value={form.duration}
-              onChange={(e) => setForm({ ...form, duration: e.target.value })}
-            />
-          </div>
-          <div className="za-form-row">
-            <Input
-              label="Eligibility"
-              placeholder="e.g. Aged 12-18"
-              value={form.eligibility}
-              onChange={(e) => setForm({ ...form, eligibility: e.target.value })}
-            />
-            <Input
-              label="Medium of Instruction"
-              placeholder="e.g. Arabic & Malayalam"
-              value={form.medium}
-              onChange={(e) => setForm({ ...form, medium: e.target.value })}
-            />
-          </div>
-          <Textarea
-            label="Short Description"
-            rows={2}
-            value={form.short_description}
-            onChange={(e) => setForm({ ...form, short_description: e.target.value })}
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          <Tabs
+            activeTab={dialogTab}
+            onChange={setDialogTab}
+            tabs={[
+              { id: "basics", label: "Basics" },
+              { id: "curriculum", label: "Curriculum & FAQs", count: form.faqItems.length },
+              { id: "seo", label: "Status & SEO" },
+            ]}
           />
-          <Textarea
-            label="Full Description"
-            required
-            rows={3}
-            value={form.description}
-            onChange={(e) => setForm({ ...form, description: e.target.value })}
-          />
-          <ImageField
-            label="Featured Image"
-            value={form.imageUrl}
-            file={form.imageFile}
-            allowLibrary={false}
-            onFileChange={(f) => setForm({ ...form, imageFile: f })}
-          />
-          <div className="za-form-row">
-            <Input
-              label="Minimum Age"
-              type="number"
-              value={form.min_age}
-              onChange={(e) => setForm({ ...form, min_age: e.target.value })}
-            />
-            <Input
-              label="Maximum Age"
-              type="number"
-              value={form.max_age}
-              onChange={(e) => setForm({ ...form, max_age: e.target.value })}
-            />
-          </div>
-          <div className="za-form-row">
-            <Textarea
-              label="Curriculum Subjects (one per line)"
-              rows={4}
-              value={form.curriculumText}
-              onChange={(e) => setForm({ ...form, curriculumText: e.target.value })}
-            />
-            <Textarea
-              label="Key Learning Outcomes (one per line)"
-              rows={4}
-              value={form.outcomesText}
-              onChange={(e) => setForm({ ...form, outcomesText: e.target.value })}
-            />
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <span className="za-label">Frequently Asked Questions ({form.faqItems.length})</span>
-              <Button
-                type="button"
-                size="sm"
-                variant="secondary"
-                icon={<Plus size={13} />}
-                onClick={() =>
-                  setForm((p) => ({
-                    ...p,
-                    faqItems: [...(p.faqItems || []), { q: "", a: "" }],
-                  }))
-                }
-              >
-                Add FAQ
-              </Button>
-            </div>
-            {(form.faqItems || []).map((item, idx) => (
-              <div key={idx} className="za-block-card">
-                <div className="za-block-head">
-                  <span style={{ fontSize: 12, fontWeight: 600 }}>FAQ #{idx + 1}</span>
-                  <Button
-                    type="button"
-                    size="sm"
-                    variant="ghost"
-                    iconOnly
-                    icon={<Trash2 size={13} />}
-                    onClick={() =>
-                      setForm((p) => ({
-                        ...p,
-                        faqItems: p.faqItems.filter((_, i) => i !== idx),
-                      }))
-                    }
+
+          <form className="za-form-stack" onSubmit={handleSave}>
+            {dialogTab === "basics" && (
+              <>
+                <div className="za-form-row">
+                  <Input
+                    label="Program Name"
+                    required
+                    value={form.name}
+                    onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  />
+                  <Input
+                    label="Slug"
+                    required
+                    value={form.slug}
+                    onChange={(e) => setForm({ ...form, slug: e.target.value })}
                   />
                 </div>
-                <div className="za-block-body">
+                <div className="za-form-row">
                   <Input
-                    label="Question"
-                    value={item.q || ""}
-                    onChange={(e) => {
-                      const next = [...form.faqItems];
-                      next[idx] = { ...item, q: e.target.value };
-                      setForm({ ...form, faqItems: next });
-                    }}
+                    label="Subtitle"
+                    value={form.subtitle}
+                    onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
+                  />
+                  <Input
+                    label="Duration"
+                    placeholder="e.g. 4-6 Years"
+                    value={form.duration}
+                    onChange={(e) => setForm({ ...form, duration: e.target.value })}
+                  />
+                </div>
+                <div className="za-form-row">
+                  <Input
+                    label="Eligibility"
+                    placeholder="e.g. Aged 12-18"
+                    value={form.eligibility}
+                    onChange={(e) => setForm({ ...form, eligibility: e.target.value })}
+                  />
+                  <Input
+                    label="Medium of Instruction"
+                    placeholder="e.g. Arabic & Malayalam"
+                    value={form.medium}
+                    onChange={(e) => setForm({ ...form, medium: e.target.value })}
+                  />
+                </div>
+                <Textarea
+                  label="Short Description"
+                  rows={2}
+                  value={form.short_description}
+                  onChange={(e) => setForm({ ...form, short_description: e.target.value })}
+                />
+                <Textarea
+                  label="Full Description"
+                  required
+                  rows={3}
+                  value={form.description}
+                  onChange={(e) => setForm({ ...form, description: e.target.value })}
+                />
+                <ImageField
+                  label="Featured Image"
+                  value={form.imageUrl}
+                  file={form.imageFile}
+                  allowLibrary={false}
+                  onFileChange={(f) => setForm({ ...form, imageFile: f })}
+                />
+                <div className="za-form-row">
+                  <Input
+                    label="Minimum Age"
+                    type="number"
+                    value={form.min_age}
+                    onChange={(e) => setForm({ ...form, min_age: e.target.value })}
+                  />
+                  <Input
+                    label="Maximum Age"
+                    type="number"
+                    value={form.max_age}
+                    onChange={(e) => setForm({ ...form, max_age: e.target.value })}
+                  />
+                </div>
+              </>
+            )}
+
+            {dialogTab === "curriculum" && (
+              <>
+                <div className="za-form-row">
+                  <Textarea
+                    label="Curriculum Subjects (one per line)"
+                    rows={5}
+                    value={form.curriculumText}
+                    onChange={(e) => setForm({ ...form, curriculumText: e.target.value })}
                   />
                   <Textarea
-                    label="Answer"
-                    rows={2}
-                    value={item.a || ""}
-                    onChange={(e) => {
-                      const next = [...form.faqItems];
-                      next[idx] = { ...item, a: e.target.value };
-                      setForm({ ...form, faqItems: next });
-                    }}
+                    label="Key Learning Outcomes (one per line)"
+                    rows={5}
+                    value={form.outcomesText}
+                    onChange={(e) => setForm({ ...form, outcomesText: e.target.value })}
                   />
                 </div>
-              </div>
-            ))}
-          </div>
-          <div className="za-form-row">
-            <Input
-              label="SEO Meta Title"
-              value={form.meta_title}
-              onChange={(e) => setForm({ ...form, meta_title: e.target.value })}
-            />
-            <Input
-              label="Display Order"
-              type="number"
-              value={form.display_order}
-              onChange={(e) => setForm({ ...form, display_order: e.target.value })}
-            />
-          </div>
-          <Textarea
-            label="SEO Meta Description"
-            rows={2}
-            value={form.meta_description}
-            onChange={(e) => setForm({ ...form, meta_description: e.target.value })}
-          />
-          <div className="za-form-row">
-            <Select
-              label="Publish Status"
-              value={form.status}
-              onChange={(e) => setForm({ ...form, status: e.target.value })}
-              options={[
-                { value: "published", label: "Published" },
-                { value: "draft", label: "Draft" },
-              ]}
-            />
-            <div style={{ display: "flex", alignItems: "flex-end", paddingBottom: 6 }}>
-              <Switch
-                checked={form.is_active}
-                onChange={(val) => setForm({ ...form, is_active: val })}
-                label="Accepting Admissions (Active)"
-              />
-            </div>
-          </div>
-        </form>
+                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                    <span className="za-label">Frequently Asked Questions ({form.faqItems.length})</span>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      icon={<Plus size={13} />}
+                      onClick={() =>
+                        setForm((p) => ({
+                          ...p,
+                          faqItems: [...(p.faqItems || []), { q: "", a: "" }],
+                        }))
+                      }
+                    >
+                      Add FAQ
+                    </Button>
+                  </div>
+                  {(form.faqItems || []).map((item, idx) => (
+                    <div key={idx} className="za-block-card">
+                      <div className="za-block-head">
+                        <span style={{ fontSize: 12, fontWeight: 600 }}>FAQ #{idx + 1}</span>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="ghost"
+                          iconOnly
+                          icon={<Trash2 size={13} />}
+                          onClick={() =>
+                            setForm((p) => ({
+                              ...p,
+                              faqItems: p.faqItems.filter((_, i) => i !== idx),
+                            }))
+                          }
+                        />
+                      </div>
+                      <div className="za-block-body">
+                        <Input
+                          label="Question"
+                          value={item.q || ""}
+                          onChange={(e) => {
+                            const next = [...form.faqItems];
+                            next[idx] = { ...item, q: e.target.value };
+                            setForm({ ...form, faqItems: next });
+                          }}
+                        />
+                        <Textarea
+                          label="Answer"
+                          rows={2}
+                          value={item.a || ""}
+                          onChange={(e) => {
+                            const next = [...form.faqItems];
+                            next[idx] = { ...item, a: e.target.value };
+                            setForm({ ...form, faqItems: next });
+                          }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            )}
+
+            {dialogTab === "seo" && (
+              <>
+                <div className="za-form-row">
+                  <Select
+                    label="Publish Status"
+                    value={form.status}
+                    onChange={(e) => setForm({ ...form, status: e.target.value })}
+                    options={[
+                      { value: "published", label: "Published" },
+                      { value: "draft", label: "Draft" },
+                    ]}
+                  />
+                  <Input
+                    label="Display Order"
+                    type="number"
+                    value={form.display_order}
+                    onChange={(e) => setForm({ ...form, display_order: e.target.value })}
+                  />
+                </div>
+                <Switch
+                  checked={form.is_active}
+                  onChange={(val) => setForm({ ...form, is_active: val })}
+                  label="Accepting Admissions (Active)"
+                  hint="Controls whether this program appears in admission forms."
+                />
+                <Input
+                  label="SEO Meta Title"
+                  value={form.meta_title}
+                  onChange={(e) => setForm({ ...form, meta_title: e.target.value })}
+                />
+                <Textarea
+                  label="SEO Meta Description"
+                  rows={3}
+                  value={form.meta_description}
+                  onChange={(e) => setForm({ ...form, meta_description: e.target.value })}
+                />
+              </>
+            )}
+          </form>
+        </div>
       </Dialog>
 
       <ConfirmDialog

@@ -106,6 +106,7 @@ export const AdminPagesPage = () => {
   const [activeSectionIdx, setActiveSectionIdx] = useState(0);
   const [revisions, setRevisions] = useState([]);
   const [rightCollapsed, setRightCollapsed] = useState(false);
+  const [inspectorTab, setInspectorTab] = useState("settings");
   const [mobilePanel, setMobilePanel] = useState("editor");
   const [dragIdx, setDragIdx] = useState(null);
 
@@ -434,7 +435,7 @@ export const AdminPagesPage = () => {
               <Badge variant={pageForm.is_published ? "success" : "warning"} dot>
                 {pageForm.is_published ? "Published" : "Draft"}
               </Badge>
-              <Badge variant={saveState === "saved" ? "neutral" : "warning"}>
+              <Badge variant={saveState === "saved" ? "accent" : "warning"}>
                 {saveState === "saved" && <Check size={12} />}
                 <span>{saveBadge}</span>
               </Badge>
@@ -512,7 +513,7 @@ export const AdminPagesPage = () => {
               </div>
 
               {sections.length === 0 ? (
-                <p style={{ fontSize: 12, color: "#6E655A", padding: "8px 4px" }}>
+                <p style={{ fontSize: 12, color: "var(--za-fg-secondary)", padding: "8px 4px" }}>
                   No sections yet. Pick a block type and click + to add one.
                 </p>
               ) : (
@@ -536,13 +537,13 @@ export const AdminPagesPage = () => {
                       }`}
                     >
                       <div style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0 }}>
-                        <GripVertical size={13} style={{ color: "#8C8275", flexShrink: 0 }} />
+                        <GripVertical size={13} style={{ color: "var(--za-fg-muted)", flexShrink: 0 }} />
                         <div style={{ minWidth: 0 }}>
                           <div
                             style={{
                               fontSize: 13,
                               fontWeight: 600,
-                              color: "#171717",
+                              color: "var(--za-fg)",
                               whiteSpace: "nowrap",
                               overflow: "hidden",
                               textOverflow: "ellipsis",
@@ -550,7 +551,7 @@ export const AdminPagesPage = () => {
                           >
                             {sec.title || `Section ${idx + 1}`}
                           </div>
-                          <div style={{ fontSize: 11, color: "#6E655A" }}>
+                          <div style={{ fontSize: 11, color: "var(--za-fg-secondary)" }}>
                             {sec.section_type} {sec.is_visible === false ? "· Hidden" : ""}
                           </div>
                         </div>
@@ -1065,98 +1066,114 @@ export const AdminPagesPage = () => {
               style={{
                 display: "flex",
                 flexDirection: "column",
-                gap: 16,
+                gap: 12,
               }}
             >
-              <Panel>
-                <PanelHeader title="Page Settings" />
-                <PanelBody className="za-form-stack">
-                  <Input
-                    label="URL Slug"
-                    value={pageForm.slug}
-                    onChange={(e) => markFormChange({ slug: e.target.value })}
-                  />
-                  <ImageField
-                    label="Featured Image"
-                    value={pageForm.featured_image_url}
-                    file={pageForm.featured_image_file}
-                    allowLibrary={false}
-                    onFileChange={(f) => markFormChange({ featured_image_file: f })}
-                  />
-                  <Input
-                    label="Display Order"
-                    type="number"
-                    value={pageForm.display_order}
-                    onChange={(e) => markFormChange({ display_order: e.target.value })}
-                  />
-                  <Switch
-                    checked={pageForm.show_in_navigation}
-                    onChange={(val) => markFormChange({ show_in_navigation: val })}
-                    label="Show in navigation"
-                  />
-                </PanelBody>
-              </Panel>
+              <Tabs
+                activeTab={inspectorTab}
+                onChange={setInspectorTab}
+                tabs={[
+                  { id: "settings", label: "Settings & SEO" },
+                  { id: "revisions", label: "Revisions", count: revisions.length },
+                ]}
+              />
 
-              <Panel>
-                <PanelHeader title="SEO Metadata" />
-                <PanelBody className="za-form-stack">
-                  <Input
-                    label="SEO Title"
-                    value={pageForm.meta_title}
-                    onChange={(e) => markFormChange({ meta_title: e.target.value })}
-                    hint={`${pageForm.meta_title.length}/60 chars`}
-                  />
-                  <Textarea
-                    label="SEO Description"
-                    rows={3}
-                    value={pageForm.meta_description}
-                    onChange={(e) => markFormChange({ meta_description: e.target.value })}
-                    hint={`${pageForm.meta_description.length}/160 chars`}
-                  />
-                </PanelBody>
-              </Panel>
+              {inspectorTab === "settings" ? (
+                <>
+                  <Panel>
+                    <PanelHeader title="Page Settings" />
+                    <PanelBody className="za-form-stack">
+                      <Input
+                        label="URL Slug"
+                        value={pageForm.slug}
+                        onChange={(e) => markFormChange({ slug: e.target.value })}
+                      />
+                      <ImageField
+                        label="Featured Image"
+                        value={pageForm.featured_image_url}
+                        file={pageForm.featured_image_file}
+                        allowLibrary={false}
+                        onFileChange={(f) => markFormChange({ featured_image_file: f })}
+                      />
+                      <Input
+                        label="Display Order"
+                        type="number"
+                        value={pageForm.display_order}
+                        onChange={(e) => markFormChange({ display_order: e.target.value })}
+                      />
+                      <Switch
+                        checked={pageForm.show_in_navigation}
+                        onChange={(val) => markFormChange({ show_in_navigation: val })}
+                        label="Show in navigation"
+                      />
+                    </PanelBody>
+                  </Panel>
 
-              <Panel>
-                <PanelHeader title={`Revisions (${revisions.length})`} />
-                <PanelBody style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  {revisions.length === 0 ? (
-                    <p style={{ fontSize: 12, color: "#6E655A" }}>
-                      Publish to create the first revision snapshot.
-                    </p>
-                  ) : (
-                    revisions.slice(0, 6).map((rev) => (
-                      <div
-                        key={rev.id}
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "space-between",
-                          gap: 8,
-                          padding: "8px 10px",
-                          borderRadius: 8,
-                          border: "1px solid #EFE9DF",
-                          backgroundColor: "#FAF7F2",
-                        }}
-                      >
-                        <div>
-                          <div style={{ fontSize: 12, fontWeight: 600 }}>v{rev.version_number}</div>
-                          <div style={{ fontSize: 11, color: "#6E655A" }}>
-                            {new Date(rev.created_at).toLocaleDateString()}
-                          </div>
-                        </div>
-                        <Button
-                          size="sm"
-                          variant="secondary"
-                          icon={<RotateCcw size={12} />}
-                          onClick={() => setRestoreTarget(rev)}
+                  <Panel>
+                    <PanelHeader title="SEO Metadata" />
+                    <PanelBody className="za-form-stack">
+                      <Input
+                        label="SEO Title"
+                        value={pageForm.meta_title}
+                        onChange={(e) => markFormChange({ meta_title: e.target.value })}
+                        hint={`${pageForm.meta_title.length}/60 chars`}
+                      />
+                      <Textarea
+                        label="SEO Description"
+                        rows={3}
+                        value={pageForm.meta_description}
+                        onChange={(e) => markFormChange({ meta_description: e.target.value })}
+                        hint={`${pageForm.meta_description.length}/160 chars`}
+                      />
+                    </PanelBody>
+                  </Panel>
+                </>
+              ) : (
+                <Panel>
+                  <PanelHeader
+                    title={`Revision History (${revisions.length})`}
+                    subtitle="Snapshots created on publish"
+                  />
+                  <PanelBody style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                    {revisions.length === 0 ? (
+                      <p style={{ fontSize: 12, color: "var(--za-fg-secondary)" }}>
+                        Publish to create the first revision snapshot.
+                      </p>
+                    ) : (
+                      revisions.map((rev) => (
+                        <div
+                          key={rev.id}
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            gap: 8,
+                            padding: "8px 10px",
+                            borderRadius: 10,
+                            border: "1px solid var(--za-border)",
+                            backgroundColor: "var(--za-surface-secondary)",
+                          }}
                         >
-                          Restore
-                        </Button>
-                      </div>
-                    ))
-                  )}
-                </PanelBody>
-              </Panel>
+                          <div>
+                            <div style={{ fontSize: 12, fontWeight: 600, color: "var(--za-fg)" }}>v{rev.version_number}</div>
+                            <div style={{ fontSize: 11, color: "var(--za-fg-secondary)" }}>
+                              {new Date(rev.created_at).toLocaleDateString()}
+                            </div>
+                          </div>
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            icon={<RotateCcw size={12} />}
+                            onClick={() => setRestoreTarget(rev)}
+                          >
+                            Restore
+                          </Button>
+                        </div>
+                      ))
+                    )}
+                  </PanelBody>
+                </Panel>
+              )}
             </div>
           )}
         </div>
@@ -1177,7 +1194,7 @@ export const AdminPagesPage = () => {
                   try {
                     await persistDraft(true);
                     const res = await cmsApi.createPreviewToken("page", pageForm.id);
-                    window.open(res.preview_path, "_blank", "noopener,noreferrer");
+                    window.open(cmsApi.getPublicSiteUrl(res.preview_path), "_blank", "noopener,noreferrer");
                   } catch (err) {
                     addToast({ type: "error", title: "Preview failed", description: err.message });
                   }
@@ -1250,10 +1267,39 @@ export const AdminPagesPage = () => {
         }
       />
 
+      {!loading && !error && (
+        <div className="za-summary-strip">
+          <div className="za-summary-pill">
+            <span className="za-summary-pill-label">Total Pages</span>
+            <span className="za-summary-pill-val">{totalCount}</span>
+          </div>
+          <div className="za-summary-pill">
+            <span className="za-summary-pill-label">Published</span>
+            <span className="za-summary-pill-val">{pages.filter((p) => p.is_published).length}</span>
+          </div>
+          <div className="za-summary-pill">
+            <span className="za-summary-pill-label">SEO Configured</span>
+            <span className="za-summary-pill-val">{pages.filter((p) => p.seo_configured).length}</span>
+          </div>
+        </div>
+      )}
+
       <Panel>
         <div className="za-toolbar">
-          <div className="za-toolbar-group">
-            <div style={{ minWidth: 230, flex: 1, maxWidth: 320 }}>
+          <Tabs
+            activeTab={statusFilter}
+            onChange={(val) => {
+              setStatusFilter(val);
+              setPageNum(1);
+            }}
+            tabs={[
+              { id: "all", label: "All Pages" },
+              { id: "published", label: "Published" },
+              { id: "draft", label: "Drafts" },
+            ]}
+          />
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", flex: 1, justifyContent: "flex-end" }}>
+            <div style={{ minWidth: 210, flex: 1, maxWidth: 300 }}>
               <SearchInput
                 value={search}
                 onChange={(e) => {
@@ -1263,21 +1309,7 @@ export const AdminPagesPage = () => {
                 placeholder="Search pages by title or slug..."
               />
             </div>
-            <div style={{ width: 155 }}>
-              <Select
-                value={statusFilter}
-                onChange={(e) => {
-                  setStatusFilter(e.target.value);
-                  setPageNum(1);
-                }}
-                options={[
-                  { value: "all", label: "All statuses" },
-                  { value: "published", label: "Published" },
-                  { value: "draft", label: "Draft" },
-                ]}
-              />
-            </div>
-            <div style={{ width: 170 }}>
+            <div style={{ width: 195 }}>
               <Select
                 value={ordering}
                 onChange={(e) => setOrdering(e.target.value)}
@@ -1302,7 +1334,7 @@ export const AdminPagesPage = () => {
                 key: "title",
                 label: "Page Title",
                 render: (row) => (
-                  <span style={{ fontWeight: 600, color: "#171717" }}>
+                  <span style={{ fontWeight: 600, color: "var(--za-fg)" }}>
                     {row.draft_title || row.title}
                   </span>
                 ),
@@ -1310,7 +1342,7 @@ export const AdminPagesPage = () => {
               {
                 key: "slug",
                 label: "URL Slug",
-                render: (row) => <span style={{ color: "#6E655A" }}>/{row.slug}</span>,
+                render: (row) => <span style={{ color: "var(--za-fg-secondary)" }}>/{row.slug}</span>,
               },
               {
                 key: "status",
@@ -1345,7 +1377,7 @@ export const AdminPagesPage = () => {
                 render: (row) => (
                   <div style={{ display: "inline-flex", gap: 6 }} onClick={(e) => e.stopPropagation()}>
                     <a
-                      href={`/${row.slug}`}
+                      href={cmsApi.getPublicSiteUrl(`/${row.slug}`)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="za-btn za-btn-ghost za-btn-sm za-btn-icon"

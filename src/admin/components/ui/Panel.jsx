@@ -1,4 +1,6 @@
 import React from "react";
+import { Link } from "react-router-dom";
+import { ArrowUpRight } from "lucide-react";
 
 export const PageHeader = ({ title, subtitle, actions = null }) => (
   <div className="za-page-header">
@@ -36,13 +38,47 @@ export const PanelFooter = ({ children, className = "" }) => (
   <div className={`za-panel-footer ${className}`}>{children}</div>
 );
 
-export const StatCard = ({ label, value, meta, icon = null }) => (
-  <div className="za-stat-card">
-    <div className="za-stat-top">
-      <span className="za-stat-label">{label}</span>
-      {icon && <span className="za-stat-icon">{icon}</span>}
-    </div>
-    <div className="za-stat-value">{value}</div>
-    {meta && <div className="za-stat-meta">{meta}</div>}
-  </div>
-);
+export const StatCard = ({
+  label,
+  value,
+  meta,
+  icon = null,
+  featured = false,
+  to = null,
+}) => {
+  const inner = (
+    <>
+      <div className="za-stat-top">
+        <span className="za-stat-label">{label}</span>
+        <div className="za-stat-actions">
+          {icon && <span className="za-stat-icon">{icon}</span>}
+          {to && (
+            <span className="za-stat-arrow" aria-hidden="true">
+              <ArrowUpRight size={14} />
+            </span>
+          )}
+        </div>
+      </div>
+      <div className="za-stat-value">{value}</div>
+      {meta && <div className="za-stat-meta">{meta}</div>}
+    </>
+  );
+
+  const classes = [
+    "za-stat-card",
+    featured ? "is-featured" : "",
+    to ? "is-clickable" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  if (to) {
+    return (
+      <Link to={to} className={classes}>
+        {inner}
+      </Link>
+    );
+  }
+
+  return <div className={classes}>{inner}</div>;
+};

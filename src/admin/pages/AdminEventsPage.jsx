@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Archive, CalendarDays, Plus, Send, Trash2 } from "lucide-react";
+import { Archive, MapPin, Plus, Send, Trash2 } from "lucide-react";
 import { cmsApi } from "../services/cmsApi";
 import {
   Badge,
@@ -17,6 +17,7 @@ import {
   SearchInput,
   Select,
   Switch,
+  Tabs,
   Textarea,
   useToast,
 } from "../components/ui";
@@ -225,8 +226,18 @@ export const AdminEventsPage = () => {
 
       <Panel>
         <div className="za-toolbar">
-          <div className="za-toolbar-group">
-            <div style={{ minWidth: 220, flex: 1, maxWidth: 320 }}>
+          <Tabs
+            activeTab={statusFilter}
+            onChange={setStatusFilter}
+            tabs={[
+              { id: "all", label: "All" },
+              { id: "published", label: "Published" },
+              { id: "draft", label: "Drafts" },
+              { id: "archived", label: "Archived" },
+            ]}
+          />
+          <div style={{ display: "flex", gap: 10, flexWrap: "wrap", flex: 1, justifyContent: "flex-end" }}>
+            <div style={{ minWidth: 200, maxWidth: 280, flex: 1 }}>
               <SearchInput
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
@@ -246,18 +257,6 @@ export const AdminEventsPage = () => {
                 ]}
               />
             </div>
-            <div style={{ width: 150 }}>
-              <Select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                options={[
-                  { value: "all", label: "All statuses" },
-                  { value: "published", label: "Published" },
-                  { value: "draft", label: "Draft" },
-                  { value: "archived", label: "Archived" },
-                ]}
-              />
-            </div>
           </div>
         </div>
 
@@ -271,63 +270,87 @@ export const AdminEventsPage = () => {
               {
                 key: "title",
                 label: "Event / Notice",
-                render: (row) => (
-                  <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                    <div
-                      style={{
-                        width: 40,
-                        height: 40,
-                        borderRadius: 8,
-                        backgroundColor: "#F5F1EA",
-                        border: "1px solid #E7DED0",
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "center",
-                        overflow: "hidden",
-                        flexShrink: 0,
-                      }}
-                    >
-                      {row.image ? (
-                        <img
-                          src={cmsApi.getMediaUrl(row.image)}
-                          alt={row.title}
-                          style={{ width: "100%", height: "100%", objectFit: "cover" }}
-                        />
-                      ) : (
-                        <CalendarDays size={16} style={{ color: "#6E655A" }} />
+                render: (row) => {
+                  const dt = new Date(row.start_date);
+                  const month = Number.isNaN(dt.getTime())
+                    ? "—"
+                    : dt.toLocaleDateString("en-US", { month: "short" });
+                  const day = Number.isNaN(dt.getTime()) ? "--" : String(dt.getDate());
+                  return (
+                    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                      <div className="za-date-chip" aria-hidden="true">
+                        <span className="za-date-month">{month}</span>
+                        <span className="za-date-day">{day}</span>
+                      </div>
+                      {row.image && (
+                        <div
+                          style={{
+                            width: 44,
+                            height: 44,
+                            borderRadius: 10,
+                            border: "1px solid var(--za-border)",
+                            overflow: "hidden",
+                            flexShrink: 0,
+                          }}
+                        >
+                          <img
+                            src={cmsApi.getMediaUrl(row.image)}
+                            alt={row.title}
+                            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                          />
+                        </div>
                       )}
-                    </div>
-                    <div>
-                      <div style={{ fontWeight: 600, color: "#171717" }}>{row.title}</div>
-                      <div style={{ fontSize: 12, color: "#6E655A" }}>
-                        {row.event_type} {row.location ? `· ${row.location}` : ""}
+                      <div>
+                        <div style={{ fontWeight: 600, color: "var(--za-fg)" }}>{row.title}</div>
+                        <div style={{ fontSize: 12, color: "var(--za-fg-secondary)", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                          <span>{row.event_type}</span>
+                          {row.location && (
+                            <span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}>
+                              <MapPin size={11} /> {row.location}
+                            </span>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                ),
+                  );
+                },
               },
               {
                 key: "start_date",
-                label: "Date",
-                render: (row) => new Date(row.start_date).toLocaleString(),
+                label: "Schedule",
+                render: (row) =>
+                  new Date(row.start_date).toLocaleString([], {
+                    month: "short",
+                    day: "numeric",
+                    year: "numeric",
+                    hour: "2-digit",
+                    minute: "2-digit",
+                  }),
               },
               {
                 key: "status",
                 label: "Status",
-                render: (row) => (
-                  <Badge
-                    variant={
-                      row.status === "published"
-                        ? "success"
-                        : row.status === "archived"
-                        ? "neutral"
-                        : "warning"
-                    }
-                    dot
-                  >
-                    {row.status}
-                  </Badge>
-                ),
+                render: (row) => {
+                  const isUpcoming =
+                    row.status === "published" && new Date(row.start_date) > new Date();
+                  return (
+                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                      <Badge
+                        variant={
+                          row.status === "published"
+                            ? "success"
+                            : row.status === "archived"
+                            ? "neutral"
+                            : "warning"
+                        }
+                        dot
+                      >
+                        {row.status}
+                      </Badge>
+                      {isUpcoming && <Badge variant="info">Upcoming</Badge>}
+                    </div>
+                  );
+                },
               },
               {
                 key: "actions",

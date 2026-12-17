@@ -6,6 +6,8 @@ const VARIANT_CLASSES = {
   warning: "za-badge-warning",
   danger: "za-badge-danger",
   dark: "za-badge-dark",
+  accent: "za-badge-accent",
+  info: "za-badge-info",
 };
 
 export const Badge = ({ children, variant = "neutral", dot = false, className = "" }) => {

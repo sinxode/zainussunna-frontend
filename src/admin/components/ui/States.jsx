@@ -4,7 +4,7 @@ import Button from "./Button";
 
 export const LoadingSpinner = ({ label = "Loading..." }) => (
   <div className="za-state-box" style={{ padding: "40px 24px" }}>
-    <Loader2 size={24} className="za-spinner" style={{ color: "#171717" }} />
+    <Loader2 size={24} className="za-spinner" style={{ color: "var(--za-accent-deep)" }} />
     {label && <p className="za-state-desc">{label}</p>}
   </div>
 );

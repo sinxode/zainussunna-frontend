@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { ArrowDown, ArrowUp, ExternalLink, GripVertical, Plus, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, CornerDownRight, ExternalLink, GripVertical, Plus, Trash2 } from "lucide-react";
 import { cmsApi } from "../services/cmsApi";
 import {
   Badge,
@@ -70,6 +70,8 @@ export const AdminNavigationPage = () => {
   const filtered = items
     .filter((i) => i.location === activeLoc)
     .sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0));
+
+  const visiblePreviewItems = filtered.filter((i) => i.is_active && i.status === "published" && !i.parent);
 
   const openCreate = () => {
     setEditingId(null);
@@ -170,10 +172,10 @@ export const AdminNavigationPage = () => {
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       <PageHeader
         title="Navigation"
-        subtitle="Manage header and footer navigation links, parent relationships, and display order."
+        subtitle="Organize header and footer menus, parent/child hierarchy, and drag-and-drop link ordering."
         actions={
           <>
-            <a href="/" target="_blank" rel="noopener noreferrer" className="za-btn za-btn-secondary za-btn-sm">
+            <a href={cmsApi.getPublicSiteUrl("/")} target="_blank" rel="noopener noreferrer" className="za-btn za-btn-secondary za-btn-sm">
               <span>Preview Site</span>
               <ExternalLink size={14} />
             </a>
@@ -183,6 +185,24 @@ export const AdminNavigationPage = () => {
           </>
         }
       />
+
+      {/* Live Menu Structure Strip */}
+      <div className="za-nav-preview-bar">
+        <span style={{ fontSize: 12, fontWeight: 600, color: "var(--za-fg-secondary)" }}>
+          Published {NAV_LOCATIONS.find((l) => l.id === activeLoc)?.label} Preview:
+        </span>
+        <div className="za-nav-preview-links">
+          {visiblePreviewItems.length === 0 ? (
+            <span style={{ fontSize: 12, color: "var(--za-fg-muted)" }}>No visible top-level items</span>
+          ) : (
+            visiblePreviewItems.map((i) => (
+              <span key={i.id} style={{ padding: "3px 9px", borderRadius: 9999, backgroundColor: "var(--za-surface)", border: "1px solid var(--za-border)" }}>
+                {i.label}
+              </span>
+            ))
+          )}
+        </div>
+      </div>
 
       <Tabs
         tabs={NAV_LOCATIONS.map((loc) => ({
@@ -203,7 +223,7 @@ export const AdminNavigationPage = () => {
             columns={[
               {
                 key: "label",
-                label: "Label",
+                label: "Menu Item",
                 render: (row) => {
                   const pos = filtered.findIndex((i) => i.id === row.id);
                   return (
@@ -215,13 +235,24 @@ export const AdminNavigationPage = () => {
                         handleDropReorder(dragIdx, pos);
                         setDragIdx(null);
                       }}
-                      style={{ display: "flex", alignItems: "center", gap: 8, cursor: "grab" }}
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 8,
+                        cursor: "grab",
+                        paddingLeft: row.parent ? 22 : 0,
+                      }}
                     >
-                      <GripVertical size={14} style={{ color: "#8C8275", flexShrink: 0 }} />
+                      <GripVertical size={14} style={{ color: "var(--za-fg-muted)", flexShrink: 0 }} />
+                      {row.parent && (
+                        <CornerDownRight size={13} style={{ color: "var(--za-accent-deep)", flexShrink: 0 }} />
+                      )}
                       <div>
-                        <div style={{ fontWeight: 600, color: "#171717" }}>{row.label}</div>
+                        <div style={{ fontWeight: 600, color: "var(--za-fg)" }}>{row.label}</div>
                         {row.parent_label && (
-                          <div style={{ fontSize: 12, color: "#6E655A" }}>Under: {row.parent_label}</div>
+                          <div style={{ fontSize: 12, color: "var(--za-fg-secondary)" }}>
+                            Child of {row.parent_label}
+                          </div>
                         )}
                       </div>
                     </div>
@@ -237,7 +268,7 @@ export const AdminNavigationPage = () => {
                     <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                       <span>{row.url}</span>
                       {isExternal && (
-                        <Badge variant="neutral">
+                        <Badge variant="info">
                           <ExternalLink size={11} /> External
                         </Badge>
                       )}
@@ -257,7 +288,7 @@ export const AdminNavigationPage = () => {
               {
                 key: "order",
                 label: "Order",
-                render: (row, idx) => {
+                render: (row) => {
                   const pos = filtered.findIndex((i) => i.id === row.id);
                   return (
                     <div style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
@@ -407,7 +438,7 @@ export const AdminNavigationPage = () => {
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
         title={`Remove "${deleteTarget?.label}"?`}
-        description="This deletes the navigation link from the menu."
+        description="This deletes this menu item from the public navigation."
         confirmLabel="Remove"
         destructive
       />

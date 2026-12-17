@@ -21,12 +21,12 @@ const ACTION_VARIANT = {
   logout: "neutral",
   password_change: "warning",
   create: "success",
-  update: "neutral",
-  publish: "dark",
+  update: "info",
+  publish: "accent",
   restore: "warning",
   delete: "danger",
-  upload: "neutral",
-  settings_update: "neutral",
+  upload: "accent",
+  settings_update: "info",
 };
 
 export const AdminActivityPage = () => {
@@ -188,7 +188,21 @@ export const AdminActivityPage = () => {
               {
                 key: "actor_username",
                 label: "Administrator",
-                render: (r) => <strong>{r.actor_username || "system"}</strong>,
+                render: (r) => {
+                  const actor = r.actor_username || "system";
+                  return (
+                    <div style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                      <span
+                        className="za-avatar"
+                        style={{ width: 26, height: 26, fontSize: 10 }}
+                        aria-hidden="true"
+                      >
+                        {actor.slice(0, 2)}
+                      </span>
+                      <strong>{actor}</strong>
+                    </div>
+                  );
+                },
               },
               {
                 key: "action",
@@ -202,10 +216,10 @@ export const AdminActivityPage = () => {
                 label: "Resource",
                 render: (r) => (
                   <div>
-                    <div style={{ fontWeight: 500, color: "#171717" }}>
+                    <div style={{ fontWeight: 500, color: "var(--za-fg)" }}>
                       {r.resource_label || r.resource_type}
                     </div>
-                    <div style={{ fontSize: 12, color: "#6E655A" }}>
+                    <div style={{ fontSize: 12, color: "var(--za-fg-secondary)" }}>
                       {r.resource_type} {r.ip_address ? `· ${r.ip_address}` : ""}
                     </div>
                   </div>
@@ -244,9 +258,9 @@ export const AdminActivityPage = () => {
                 style={{
                   marginTop: 6,
                   padding: 12,
-                  borderRadius: 8,
-                  backgroundColor: "#FAF7F2",
-                  border: "1px solid #E7DED0",
+                  borderRadius: 10,
+                  backgroundColor: "var(--za-surface-secondary)",
+                  border: "1px solid var(--za-border)",
                   overflowX: "auto",
                   fontSize: 12,
                 }}

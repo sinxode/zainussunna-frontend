@@ -159,7 +159,7 @@ export const ImageField = ({
           {previewUrl ? (
             <img src={previewUrl} alt={label} />
           ) : (
-            <ImageIcon size={22} style={{ color: "#8C8275" }} />
+            <ImageIcon size={22} style={{ color: "var(--za-fg-muted)" }} />
           )}
         </div>
         <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 8 }}>

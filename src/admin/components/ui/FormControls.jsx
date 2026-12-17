@@ -1,5 +1,5 @@
-import React, { useId } from "react";
-import { ChevronDown, Search, X } from "lucide-react";
+import React, { useEffect, useId, useRef, useState } from "react";
+import { Check, ChevronDown, Search, X } from "lucide-react";
 
 export const Input = React.forwardRef(
   (
@@ -131,19 +131,53 @@ export const Select = React.forwardRef(
       error,
       required = false,
       options = [],
-      placeholder,
+      placeholder = "Select option...",
+      value = "",
+      onChange,
+      disabled = false,
       className = "",
       id,
-      children,
-      ...props
+      "aria-label": ariaLabel,
     },
     ref
   ) => {
     const autoId = useId();
     const fieldId = id || autoId;
+    const [open, setOpen] = useState(false);
+    const wrapRef = useRef(null);
+
+    const normalizedValue = value === null || value === undefined ? "" : String(value);
+    const selectedOption = options.find((opt) => String(opt.value) === normalizedValue);
+    const displayLabel = selectedOption ? selectedOption.label : placeholder;
+
+    useEffect(() => {
+      if (!open) return;
+      const handleOutside = (e) => {
+        if (wrapRef.current && !wrapRef.current.contains(e.target)) {
+          setOpen(false);
+        }
+      };
+      const handleKey = (e) => {
+        if (e.key === "Escape") setOpen(false);
+      };
+      document.addEventListener("mousedown", handleOutside);
+      document.addEventListener("keydown", handleKey);
+      return () => {
+        document.removeEventListener("mousedown", handleOutside);
+        document.removeEventListener("keydown", handleKey);
+      };
+    }, [open]);
+
+    const handleChoose = (opt) => {
+      if (opt.disabled) return;
+      setOpen(false);
+      if (onChange) {
+        onChange({ target: { value: opt.value } });
+      }
+    };
 
     return (
-      <div className="za-field">
+      <div className="za-field" ref={wrapRef}>
         {label && (
           <label className="za-label" htmlFor={fieldId}>
             {label}
@@ -151,22 +185,60 @@ export const Select = React.forwardRef(
           </label>
         )}
         <div className="za-select-wrap">
-          <select
+          <button
             ref={ref}
             id={fieldId}
-            className={`za-select ${error ? "is-error" : ""} ${className}`}
+            type="button"
+            role="combobox"
+            aria-controls={`${fieldId}-listbox`}
+            aria-expanded={open}
+            aria-haspopup="listbox"
+            aria-label={ariaLabel || label}
             aria-invalid={Boolean(error)}
-            {...props}
+            disabled={disabled}
+            onClick={() => !disabled && setOpen((v) => !v)}
+            className={`za-select za-select-trigger ${open ? "is-open" : ""} ${error ? "is-error" : ""} ${className}`}
           >
-            {placeholder && <option value="">{placeholder}</option>}
-            {options.map((opt) => (
-              <option key={opt.value} value={opt.value} disabled={opt.disabled}>
-                {opt.label}
-              </option>
-            ))}
-            {children}
-          </select>
-          <ChevronDown size={15} className="za-select-chevron" />
+            <span className={`za-select-value ${!selectedOption ? "is-placeholder" : ""}`}>
+              {displayLabel}
+            </span>
+            <ChevronDown
+              size={15}
+              className={`za-select-chevron ${open ? "is-rotated" : ""}`}
+              aria-hidden="true"
+            />
+          </button>
+
+          {open && (
+            <div
+              id={`${fieldId}-listbox`}
+              className="za-select-popover"
+              role="listbox"
+              aria-label={ariaLabel || label}
+            >
+              {options.length === 0 ? (
+                <div className="za-select-empty">No options available</div>
+              ) : (
+                options.map((opt) => {
+                  const isSelected = String(opt.value) === normalizedValue;
+                  return (
+                    <button
+                      key={String(opt.value)}
+                      type="button"
+                      role="option"
+                      aria-selected={isSelected}
+                      disabled={opt.disabled}
+                      className={`za-select-option ${isSelected ? "is-selected" : ""}`}
+                      onClick={() => handleChoose(opt)}
+                    >
+                      <span className="za-select-option-label">{opt.label}</span>
+                      {isSelected && <Check size={14} className="za-select-check" aria-hidden="true" />}
+                    </button>
+                  );
+                })
+              )}
+            </div>
+          )}
         </div>
         {error ? (
           <span className="za-error-text">{error}</span>

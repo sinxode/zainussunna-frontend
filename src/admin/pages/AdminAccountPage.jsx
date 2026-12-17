@@ -65,35 +65,25 @@ export const AdminAccountPage = () => {
         <Panel>
           <PanelHeader title="Administrator Profile" />
           <PanelBody className="za-form-stack">
-            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-              <div
-                style={{
-                  width: 44,
-                  height: 44,
-                  borderRadius: "50%",
-                  backgroundColor: "#171717",
-                  color: "#FFFFFF",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                }}
-              >
-                <ShieldCheck size={20} />
+            <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
+              <div className="za-avatar" style={{ width: 48, height: 48, fontSize: 15 }}>
+                <ShieldCheck size={22} />
               </div>
               <div>
-                <div style={{ fontWeight: 600, fontSize: 15 }}>
+                <div style={{ fontWeight: 700, fontSize: 16, color: "var(--za-fg)", fontFamily: '"DMSans", sans-serif' }}>
                   {user?.name || user?.username}
                 </div>
-                <div style={{ fontSize: 13, color: "#6E655A" }}>
+                <div style={{ fontSize: 13, color: "var(--za-fg-secondary)" }}>
                   @{user?.username} · {user?.email || "No email set"}
                 </div>
               </div>
             </div>
-            <div>
-              <Badge variant="dark">{user?.roleLabel || "Super Admin"}</Badge>
+            <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+              <Badge variant="accent">{user?.role_label || user?.roleLabel || "Super Admin"}</Badge>
+              <Badge variant="success" dot>Active Session</Badge>
             </div>
-            <p style={{ fontSize: 13, color: "#6E655A" }}>
-              Your CMS session uses HTTP-only server cookies and CSRF protection.
+            <p style={{ fontSize: 13, color: "var(--za-fg-secondary)" }}>
+              Your CMS workspace session is protected with HTTP-only server session cookies and CSRF verification.
             </p>
           </PanelBody>
         </Panel>
@@ -103,17 +93,7 @@ export const AdminAccountPage = () => {
           <PanelBody>
             <form className="za-form-stack" onSubmit={handlePasswordChange}>
               {error && (
-                <div
-                  role="alert"
-                  style={{
-                    padding: "10px 12px",
-                    borderRadius: 8,
-                    backgroundColor: "#FEF1F0",
-                    border: "1px solid #F7CECA",
-                    color: "#B42318",
-                    fontSize: 13,
-                  }}
-                >
+                <div className="za-login-alert" role="alert" style={{ marginBottom: 0 }}>
                   {error}
                 </div>
               )}

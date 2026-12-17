@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { Plus, Trash2, Users, ExternalLink } from "lucide-react";
+import { Plus, Trash2, Users, ExternalLink, LayoutGrid, List as ListIcon, Star } from "lucide-react";
 import { cmsApi } from "../services/cmsApi";
 import {
   Badge,
@@ -7,6 +7,7 @@ import {
   ConfirmDialog,
   DataTable,
   Dialog,
+  EmptyState,
   ErrorState,
   ImageField,
   Input,
@@ -46,6 +47,7 @@ export const AdminFacultyPage = () => {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
+  const [viewMode, setViewMode] = useState("grid");
 
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -162,10 +164,10 @@ export const AdminFacultyPage = () => {
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       <PageHeader
         title="Faculty"
-        subtitle="Manage faculty members, designations, qualifications, biographies, and visibility."
+        subtitle="Manage faculty profiles, designations, qualifications, biographies, and directory visibility."
         actions={
           <>
-            <a href="/faculty" target="_blank" rel="noopener noreferrer" className="za-btn za-btn-secondary za-btn-sm">
+            <a href={cmsApi.getPublicSiteUrl("/faculty")} target="_blank" rel="noopener noreferrer" className="za-btn za-btn-secondary za-btn-sm">
               <span>Preview Faculty</span>
               <ExternalLink size={14} />
             </a>
@@ -204,12 +206,142 @@ export const AdminFacultyPage = () => {
               />
             </div>
           </div>
+
+          <div style={{ display: "inline-flex", border: "1px solid var(--za-border)", borderRadius: 10, overflow: "hidden" }}>
+            <Button
+              size="sm"
+              variant={viewMode === "grid" ? "primary" : "ghost"}
+              iconOnly
+              icon={<LayoutGrid size={15} />}
+              onClick={() => setViewMode("grid")}
+              aria-label="Profile cards view"
+            />
+            <Button
+              size="sm"
+              variant={viewMode === "table" ? "primary" : "ghost"}
+              iconOnly
+              icon={<ListIcon size={15} />}
+              onClick={() => setViewMode("table")}
+              aria-label="Table view"
+            />
+          </div>
         </div>
 
         {loading ? (
           <PageSkeleton rows={4} />
         ) : error ? (
           <ErrorState description={error} onRetry={loadFaculty} />
+        ) : faculty.length === 0 ? (
+          <EmptyState
+            icon={<Users size={22} />}
+            title="No faculty members found"
+            description="Add a faculty profile to showcase educators on the Academy website."
+            action={
+              <Button variant="primary" size="sm" icon={<Plus size={14} />} onClick={openCreate}>
+                Add Faculty
+              </Button>
+            }
+          />
+        ) : viewMode === "grid" ? (
+          <div className="za-card-grid">
+            {faculty.map((row) => (
+              <div key={row.id} className="za-faculty-card">
+                <div className="za-faculty-head">
+                  <div className="za-faculty-avatar">
+                    {row.photo ? (
+                      <img src={cmsApi.getMediaUrl(row.photo)} alt={row.name} />
+                    ) : (
+                      <Users size={22} style={{ color: "var(--za-fg-muted)" }} />
+                    )}
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div
+                      style={{
+                        fontWeight: 700,
+                        fontSize: 15,
+                        color: "var(--za-fg)",
+                        fontFamily: '"DMSans", sans-serif',
+                        whiteSpace: "nowrap",
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                      }}
+                    >
+                      {row.name}
+                    </div>
+                    <div style={{ fontSize: 12.5, color: "var(--za-fg-secondary)", marginTop: 2 }}>
+                      {row.role}
+                    </div>
+                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginTop: 8 }}>
+                      <Badge variant={row.status === "active" && row.is_visible ? "success" : "warning"} dot>
+                        {row.status === "active" && row.is_visible ? "Visible" : "Hidden"}
+                      </Badge>
+                      {row.is_featured && (
+                        <Badge variant="accent">
+                          <Star size={10} />
+                          <span>Featured</span>
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+                </div>
+
+                <div style={{ display: "flex", flexDirection: "column", gap: 6, flex: 1 }}>
+                  {row.qualification && (
+                    <div style={{ fontSize: 12, color: "var(--za-fg-secondary)" }}>
+                      <strong>Qualification:</strong> {row.qualification}
+                    </div>
+                  )}
+                  {row.specialization && (
+                    <div style={{ fontSize: 12, color: "var(--za-fg-secondary)" }}>
+                      <strong>Specialization:</strong> {row.specialization}
+                    </div>
+                  )}
+                  {row.bio && (
+                    <p
+                      style={{
+                        fontSize: 12.5,
+                        color: "var(--za-fg-muted)",
+                        lineHeight: 1.45,
+                        display: "-webkit-box",
+                        WebkitLineClamp: 2,
+                        WebkitBoxOrient: "vertical",
+                        overflow: "hidden",
+                      }}
+                    >
+                      {row.bio}
+                    </p>
+                  )}
+                </div>
+
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    paddingTop: 12,
+                    borderTop: "1px solid var(--za-border-subtle)",
+                  }}
+                >
+                  <span style={{ fontSize: 12, color: "var(--za-fg-muted)" }}>
+                    Order #{row.display_order ?? 0}
+                  </span>
+                  <div style={{ display: "inline-flex", gap: 6 }}>
+                    <Button size="sm" variant="secondary" onClick={() => openEdit(row)}>
+                      Edit Profile
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      iconOnly
+                      icon={<Trash2 size={14} />}
+                      onClick={() => setDeleteTarget(row)}
+                      aria-label="Delete faculty"
+                    />
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         ) : (
           <DataTable
             columns={[
@@ -223,8 +355,8 @@ export const AdminFacultyPage = () => {
                         width: 40,
                         height: 40,
                         borderRadius: "50%",
-                        backgroundColor: "#F5F1EA",
-                        border: "1px solid #E7DED0",
+                        backgroundColor: "var(--za-bg)",
+                        border: "1px solid var(--za-border)",
                         overflow: "hidden",
                         display: "flex",
                         alignItems: "center",
@@ -239,12 +371,12 @@ export const AdminFacultyPage = () => {
                           style={{ width: "100%", height: "100%", objectFit: "cover" }}
                         />
                       ) : (
-                        <Users size={16} style={{ color: "#6E655A" }} />
+                        <Users size={16} style={{ color: "var(--za-fg-muted)" }} />
                       )}
                     </div>
                     <div>
-                      <div style={{ fontWeight: 600, color: "#171717" }}>{row.name}</div>
-                      <div style={{ fontSize: 12, color: "#6E655A" }}>{row.role}</div>
+                      <div style={{ fontWeight: 600, color: "var(--za-fg)" }}>{row.name}</div>
+                      <div style={{ fontSize: 12, color: "var(--za-fg-secondary)" }}>{row.role}</div>
                     </div>
                   </div>
                 ),
@@ -258,7 +390,7 @@ export const AdminFacultyPage = () => {
                     <Badge variant={row.status === "active" && row.is_visible ? "success" : "warning"} dot>
                       {row.status === "active" && row.is_visible ? "Visible" : "Hidden"}
                     </Badge>
-                    {row.is_featured && <Badge variant="dark">Featured</Badge>}
+                    {row.is_featured && <Badge variant="accent">Featured</Badge>}
                   </div>
                 ),
               },
@@ -405,8 +537,8 @@ export const AdminFacultyPage = () => {
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleDelete}
         title={`Remove "${deleteTarget?.name}"?`}
-        description="Faculty members linked to academic classes are protected from deletion; you can mark them hidden or inactive instead."
-        confirmLabel="Delete Faculty"
+        description="If academic classes or marks reference this faculty account, deletion is protected safely."
+        confirmLabel="Remove"
         destructive
       />
     </div>

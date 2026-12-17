@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { Plus, Save, Trash2 } from "lucide-react";
+import { Building2, Clock, Globe2, Phone, Plus, Save, Share2, Trash2 } from "lucide-react";
 import { cmsApi } from "../services/cmsApi";
 import {
   Button,
@@ -16,11 +16,19 @@ import {
   useToast,
 } from "../components/ui";
 
+const SETTINGS_CATEGORIES = [
+  { id: "branding", label: "Identity & Branding", icon: Building2 },
+  { id: "contact", label: "Contact & Location", icon: Phone },
+  { id: "hours", label: "Opening Hours", icon: Clock },
+  { id: "social", label: "Social & Footer", icon: Share2 },
+];
+
 export const AdminSettingsPage = () => {
   const { addToast } = useToast();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [activeCategory, setActiveCategory] = useState("branding");
 
   const [form, setForm] = useState({
     site_name: "",
@@ -128,7 +136,7 @@ export const AdminSettingsPage = () => {
     <form style={{ display: "flex", flexDirection: "column", gap: 20 }} onSubmit={handleSave}>
       <PageHeader
         title="Website Settings"
-        subtitle="Manage global branding, contact numbers, working hours, social links, and footer text."
+        subtitle="Manage global Academy branding, contact channels, opening hours, social links, and footer text."
         actions={
           <Button type="submit" variant="primary" size="sm" icon={<Save size={14} />} loading={saving}>
             Save Settings
@@ -136,194 +144,301 @@ export const AdminSettingsPage = () => {
         }
       />
 
-      <div className="za-grid za-grid-2">
-        <Panel>
-          <PanelHeader title="Academy Identity & Branding" />
-          <PanelBody className="za-form-stack">
-            <Input
-              label="Academy Name"
-              required
-              value={form.site_name}
-              onChange={(e) => setForm({ ...form, site_name: e.target.value })}
-            />
-            <Input
-              label="Tagline"
-              value={form.tagline}
-              onChange={(e) => setForm({ ...form, tagline: e.target.value })}
-            />
-            <ImageField
-              label="Website Logo"
-              value={form.logoUrl}
-              file={form.logoFile}
-              allowLibrary={false}
-              onFileChange={(f) => setForm({ ...form, logoFile: f })}
-            />
-            <ImageField
-              label="Favicon"
-              value={form.faviconUrl}
-              file={form.faviconFile}
-              allowLibrary={false}
-              onFileChange={(f) => setForm({ ...form, faviconFile: f })}
-            />
-            <Switch
-              checked={form.admissions_open}
-              onChange={(val) => setForm({ ...form, admissions_open: val })}
-              label="Admissions Open"
-            />
-          </PanelBody>
-        </Panel>
-
-        <Panel>
-          <PanelHeader title="Contact & Location" />
-          <PanelBody className="za-form-stack">
-            <div className="za-form-row">
-              <Input
-                label="Phone Number"
-                value={form.contact_phone}
-                onChange={(e) => setForm({ ...form, contact_phone: e.target.value })}
-              />
-              <Input
-                label="WhatsApp Number"
-                value={form.whatsapp_number}
-                onChange={(e) => setForm({ ...form, whatsapp_number: e.target.value })}
-              />
-            </div>
-            <Input
-              label="Email Address"
-              type="email"
-              value={form.contact_email}
-              onChange={(e) => setForm({ ...form, contact_email: e.target.value })}
-            />
-            <Input
-              label="Address Line"
-              value={form.address_line}
-              onChange={(e) => setForm({ ...form, address_line: e.target.value })}
-            />
-            <Input
-              label="City / State / Country"
-              value={form.city_state}
-              onChange={(e) => setForm({ ...form, city_state: e.target.value })}
-            />
-            <Input
-              label="Google Maps Link URL"
-              value={form.map_link_url}
-              onChange={(e) => setForm({ ...form, map_link_url: e.target.value })}
-            />
-            <Input
-              label="Google Maps Embed URL"
-              value={form.map_embed_url}
-              onChange={(e) => setForm({ ...form, map_embed_url: e.target.value })}
-            />
-          </PanelBody>
-        </Panel>
-      </div>
-
-      <div className="za-grid za-grid-2">
-        <Panel>
-          <PanelHeader
-            title="Opening / Working Hours"
-            actions={
-              <Button
+      <div className="za-settings-shell">
+        <nav className="za-settings-rail" aria-label="Settings Categories">
+          {SETTINGS_CATEGORIES.map((cat) => {
+            const Icon = cat.icon;
+            return (
+              <button
+                key={cat.id}
                 type="button"
-                size="sm"
-                variant="secondary"
-                icon={<Plus size={14} />}
-                onClick={() =>
-                  setForm((p) => ({
-                    ...p,
-                    working_hours: [...p.working_hours, { day: "", time: "" }],
-                  }))
-                }
+                className={`za-rail-btn ${activeCategory === cat.id ? "is-active" : ""}`}
+                onClick={() => setActiveCategory(cat.id)}
               >
-                Add Row
-              </Button>
-            }
-          />
-          <PanelBody className="za-form-stack">
-            {form.working_hours.map((row, idx) => (
-              <div key={idx} style={{ display: "flex", gap: 10, alignItems: "center" }}>
-                <Input
-                  placeholder="Day (e.g. Mon - Fri)"
-                  value={row.day || ""}
-                  onChange={(e) => {
-                    const next = [...form.working_hours];
-                    next[idx] = { ...row, day: e.target.value };
-                    setForm({ ...form, working_hours: next });
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 9 }}>
+                  <Icon size={15} />
+                  <span>{cat.label}</span>
+                </span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div>
+          {activeCategory === "branding" && (
+            <Panel>
+              <PanelHeader
+                title="Academy Identity & Branding"
+                subtitle="Controls the brand name, logo, favicon, and global admissions toggle"
+              />
+              <PanelBody className="za-form-stack">
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 14,
+                    padding: "14px 16px",
+                    borderRadius: 14,
+                    border: "1px solid var(--za-accent-soft-border)",
+                    background: "linear-gradient(125deg, #FFFFFF 0%, #F2F7EA 100%)",
+                    flexWrap: "wrap",
                   }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                    {(form.logoFile || form.logoUrl) && (
+                      <img
+                        src={
+                          form.logoFile
+                            ? URL.createObjectURL(form.logoFile)
+                            : cmsApi.getMediaUrl(form.logoUrl)
+                        }
+                        alt={form.site_name || "Academy logo"}
+                        style={{
+                          width: 44,
+                          height: 44,
+                          borderRadius: 10,
+                          objectFit: "contain",
+                          backgroundColor: "#FFFFFF",
+                          border: "1px solid var(--za-border)",
+                          padding: 4,
+                        }}
+                      />
+                    )}
+                    <div>
+                      <div style={{ fontFamily: '"DMSans", sans-serif', fontWeight: 700, fontSize: 15, color: "var(--za-fg)" }}>
+                        {form.site_name || "Zainussunna Academy"}
+                      </div>
+                      <div style={{ fontSize: 12.5, color: "var(--za-fg-secondary)" }}>
+                        {form.tagline || "Structured Islamic Education"}
+                      </div>
+                    </div>
+                  </div>
+                  <span
+                    style={{
+                      fontSize: 12,
+                      fontWeight: 600,
+                      padding: "4px 10px",
+                      borderRadius: 9999,
+                      backgroundColor: form.admissions_open ? "#ECF7F1" : "#FDF1F1",
+                      color: form.admissions_open ? "#27865B" : "#CE5555",
+                    }}
+                  >
+                    {form.admissions_open ? "Admissions Open" : "Admissions Closed"}
+                  </span>
+                </div>
+                <div className="za-form-row">
+                  <Input
+                    label="Academy Name"
+                    required
+                    value={form.site_name}
+                    onChange={(e) => setForm({ ...form, site_name: e.target.value })}
+                  />
+                  <Input
+                    label="Tagline"
+                    value={form.tagline}
+                    onChange={(e) => setForm({ ...form, tagline: e.target.value })}
+                  />
+                </div>
+                <div className="za-form-row">
+                  <ImageField
+                    label="Website Logo"
+                    value={form.logoUrl}
+                    file={form.logoFile}
+                    allowLibrary={false}
+                    onFileChange={(f) => setForm({ ...form, logoFile: f })}
+                  />
+                  <ImageField
+                    label="Favicon"
+                    value={form.faviconUrl}
+                    file={form.faviconFile}
+                    allowLibrary={false}
+                    onFileChange={(f) => setForm({ ...form, faviconFile: f })}
+                  />
+                </div>
+                <Switch
+                  checked={form.admissions_open}
+                  onChange={(val) => setForm({ ...form, admissions_open: val })}
+                  label="Admissions Open"
+                  hint="Toggle website-wide admissions availability notice."
+                />
+              </PanelBody>
+            </Panel>
+          )}
+
+          {activeCategory === "contact" && (
+            <Panel>
+              <PanelHeader
+                title="Contact & Campus Location"
+                subtitle="Displayed across header/footer contact strips and the Contact page"
+              />
+              <PanelBody className="za-form-stack">
+                <div className="za-form-row">
+                  <Input
+                    label="Phone Number"
+                    value={form.contact_phone}
+                    onChange={(e) => setForm({ ...form, contact_phone: e.target.value })}
+                  />
+                  <Input
+                    label="WhatsApp Number"
+                    value={form.whatsapp_number}
+                    onChange={(e) => setForm({ ...form, whatsapp_number: e.target.value })}
+                  />
+                </div>
+                <Input
+                  label="Email Address"
+                  type="email"
+                  value={form.contact_email}
+                  onChange={(e) => setForm({ ...form, contact_email: e.target.value })}
+                />
+                <div className="za-form-row">
+                  <Input
+                    label="Address Line"
+                    value={form.address_line}
+                    onChange={(e) => setForm({ ...form, address_line: e.target.value })}
+                  />
+                  <Input
+                    label="City / State / Country"
+                    value={form.city_state}
+                    onChange={(e) => setForm({ ...form, city_state: e.target.value })}
+                  />
+                </div>
+                <Input
+                  label="Google Maps Link URL"
+                  value={form.map_link_url}
+                  onChange={(e) => setForm({ ...form, map_link_url: e.target.value })}
                 />
                 <Input
-                  placeholder="Hours (e.g. 8:00 AM - 6:00 PM)"
-                  value={row.time || ""}
-                  onChange={(e) => {
-                    const next = [...form.working_hours];
-                    next[idx] = { ...row, time: e.target.value };
-                    setForm({ ...form, working_hours: next });
-                  }}
+                  label="Google Maps Embed URL"
+                  value={form.map_embed_url}
+                  onChange={(e) => setForm({ ...form, map_embed_url: e.target.value })}
                 />
-                <Button
-                  type="button"
-                  size="sm"
-                  variant="ghost"
-                  iconOnly
-                  icon={<Trash2 size={14} />}
-                  onClick={() =>
-                    setForm((p) => ({
-                      ...p,
-                      working_hours: p.working_hours.filter((_, i) => i !== idx),
-                    }))
+              </PanelBody>
+            </Panel>
+          )}
+
+          {activeCategory === "hours" && (
+            <Panel>
+              <PanelHeader
+                title="Opening / Working Hours"
+                subtitle="Schedule rows displayed on the Contact page and footer"
+                actions={
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="secondary"
+                    icon={<Plus size={14} />}
+                    onClick={() =>
+                      setForm((p) => ({
+                        ...p,
+                        working_hours: [...p.working_hours, { day: "", time: "" }],
+                      }))
+                    }
+                  >
+                    Add Row
+                  </Button>
+                }
+              />
+              <PanelBody className="za-form-stack">
+                {form.working_hours.length === 0 ? (
+                  <p style={{ fontSize: 13, color: "var(--za-fg-secondary)" }}>
+                    No schedule rows added yet. Click &ldquo;Add Row&rdquo; above to add campus hours.
+                  </p>
+                ) : (
+                  form.working_hours.map((row, idx) => (
+                    <div key={idx} style={{ display: "flex", gap: 10, alignItems: "center" }}>
+                      <Input
+                        placeholder="Day (e.g. Mon - Fri)"
+                        value={row.day || ""}
+                        onChange={(e) => {
+                          const next = [...form.working_hours];
+                          next[idx] = { ...row, day: e.target.value };
+                          setForm({ ...form, working_hours: next });
+                        }}
+                      />
+                      <Input
+                        placeholder="Hours (e.g. 8:00 AM - 6:00 PM)"
+                        value={row.time || ""}
+                        onChange={(e) => {
+                          const next = [...form.working_hours];
+                          next[idx] = { ...row, time: e.target.value };
+                          setForm({ ...form, working_hours: next });
+                        }}
+                      />
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="ghost"
+                        iconOnly
+                        icon={<Trash2 size={14} />}
+                        onClick={() =>
+                          setForm((p) => ({
+                            ...p,
+                            working_hours: p.working_hours.filter((_, i) => i !== idx),
+                          }))
+                        }
+                        aria-label="Remove working hour row"
+                      />
+                    </div>
+                  ))
+                )}
+              </PanelBody>
+            </Panel>
+          )}
+
+          {activeCategory === "social" && (
+            <Panel>
+              <PanelHeader
+                title="Social Media & Footer"
+                subtitle="Official social profile URLs and footer summary text"
+                actions={<Globe2 size={15} style={{ color: "var(--za-fg-muted)" }} />}
+              />
+              <PanelBody className="za-form-stack">
+                <Input
+                  label="Facebook URL"
+                  value={form.social_links?.facebook || ""}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      social_links: { ...(form.social_links || {}), facebook: e.target.value },
+                    })
                   }
                 />
-              </div>
-            ))}
-          </PanelBody>
-        </Panel>
-
-        <Panel>
-          <PanelHeader title="Social Media & Footer" />
-          <PanelBody className="za-form-stack">
-            <Input
-              label="Facebook URL"
-              value={form.social_links?.facebook || ""}
-              onChange={(e) =>
-                setForm({
-                  ...form,
-                  social_links: { ...(form.social_links || {}), facebook: e.target.value },
-                })
-              }
-            />
-            <Input
-              label="Instagram URL"
-              value={form.social_links?.instagram || ""}
-              onChange={(e) =>
-                setForm({
-                  ...form,
-                  social_links: { ...(form.social_links || {}), instagram: e.target.value },
-                })
-              }
-            />
-            <Input
-              label="YouTube URL"
-              value={form.social_links?.youtube || ""}
-              onChange={(e) =>
-                setForm({
-                  ...form,
-                  social_links: { ...(form.social_links || {}), youtube: e.target.value },
-                })
-              }
-            />
-            <Textarea
-              label="Footer Description"
-              rows={2}
-              value={form.footer_description}
-              onChange={(e) => setForm({ ...form, footer_description: e.target.value })}
-            />
-            <Input
-              label="Copyright Text"
-              value={form.copyright_text}
-              onChange={(e) => setForm({ ...form, copyright_text: e.target.value })}
-            />
-          </PanelBody>
-        </Panel>
+                <Input
+                  label="Instagram URL"
+                  value={form.social_links?.instagram || ""}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      social_links: { ...(form.social_links || {}), instagram: e.target.value },
+                    })
+                  }
+                />
+                <Input
+                  label="YouTube URL"
+                  value={form.social_links?.youtube || ""}
+                  onChange={(e) =>
+                    setForm({
+                      ...form,
+                      social_links: { ...(form.social_links || {}), youtube: e.target.value },
+                    })
+                  }
+                />
+                <Textarea
+                  label="Footer Description"
+                  rows={2}
+                  value={form.footer_description}
+                  onChange={(e) => setForm({ ...form, footer_description: e.target.value })}
+                />
+                <Input
+                  label="Copyright Text"
+                  value={form.copyright_text}
+                  onChange={(e) => setForm({ ...form, copyright_text: e.target.value })}
+                />
+              </PanelBody>
+            </Panel>
+          )}
+        </div>
       </div>
     </form>
   );

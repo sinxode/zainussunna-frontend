@@ -5,6 +5,7 @@ import Home from "./pages/Home";
 import Programs from "./pages/Programs";
 import Contact from "./pages/Contact";
 import AdminRouter from "./admin/AdminRouter";
+import { cmsApi } from "./admin/services/cmsApi";
 import { CMSProvider } from "./context/CMSContext";
 
 describe("Public CMS integration & fallbacks", () => {
@@ -69,5 +70,28 @@ describe("Public CMS integration & fallbacks", () => {
     await waitFor(() => {
       expect(screen.getByText(/CMS Administrator Sign In/i)).toBeInTheDocument();
     });
+  });
+
+  test("Nested /admin/pages route redirects unauthenticated users to /admin/login", async () => {
+    render(
+      <MemoryRouter initialEntries={["/admin/pages"]}>
+        <Routes>
+          <Route path="/admin/*" element={<AdminRouter />} />
+        </Routes>
+      </MemoryRouter>
+    );
+    await waitFor(() => {
+      expect(screen.getByText(/CMS Administrator Sign In/i)).toBeInTheDocument();
+    });
+  });
+
+  test("cmsApi.getPublicSiteUrl handles admin subdomain root safely", () => {
+    const originalLocation = window.location;
+    delete window.location;
+    window.location = { hostname: "admin.zainussunnaacademy.com", protocol: "https:" };
+    expect(cmsApi.getPublicSiteUrl("/")).toBe("https://zainussunnaacademy.com/");
+    expect(cmsApi.getPublicSiteUrl("/?cms_preview=tok")).toBe("https://zainussunnaacademy.com/?cms_preview=tok");
+    window.location = originalLocation;
+    expect(cmsApi.getPublicSiteUrl("/programs")).toBe("/programs");
   });
 });

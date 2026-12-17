@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
-import { Globe, Plus, Save, Trash2 } from "lucide-react";
+import { Globe, Plus, Save, Search, Trash2 } from "lucide-react";
 import { cmsApi } from "../services/cmsApi";
 import {
   Badge,
@@ -243,70 +243,140 @@ export const AdminSeoPage = () => {
       />
 
       {tab === "global" && (
-        <Panel>
-          <PanelHeader title="Default Website SEO" subtitle="Applied when a page does not define a specific override" />
-          <PanelBody>
-            <form className="za-form-stack" onSubmit={handleSaveGlobal}>
-              <Input
-                label="Default Meta Title"
-                value={globalSeo.meta_title}
-                onChange={(e) => setGlobalSeo({ ...globalSeo, meta_title: e.target.value })}
-                hint={`${globalSeo.meta_title.length} / 60 recommended characters`}
-              />
-              <Textarea
-                label="Default Meta Description"
-                rows={3}
-                value={globalSeo.meta_description}
-                onChange={(e) => setGlobalSeo({ ...globalSeo, meta_description: e.target.value })}
-                hint={`${globalSeo.meta_description.length} / 160 recommended characters`}
-              />
-              <div className="za-form-row">
+        <div className="za-grid za-grid-2-1">
+          <Panel>
+            <PanelHeader title="Default Website SEO" subtitle="Applied when a page does not define a specific override" />
+            <PanelBody>
+              <form className="za-form-stack" onSubmit={handleSaveGlobal}>
                 <Input
-                  label="Meta Keywords"
-                  value={globalSeo.meta_keywords}
-                  onChange={(e) => setGlobalSeo({ ...globalSeo, meta_keywords: e.target.value })}
+                  label="Default Meta Title"
+                  value={globalSeo.meta_title}
+                  onChange={(e) => setGlobalSeo({ ...globalSeo, meta_title: e.target.value })}
+                  hint={`${globalSeo.meta_title.length} / 60 recommended characters`}
                 />
-                <Input
-                  label="Canonical Base URL"
-                  placeholder="https://zainussunnaacademy.com"
-                  value={globalSeo.canonical_url}
-                  onChange={(e) => setGlobalSeo({ ...globalSeo, canonical_url: e.target.value })}
+                <Textarea
+                  label="Default Meta Description"
+                  rows={3}
+                  value={globalSeo.meta_description}
+                  onChange={(e) => setGlobalSeo({ ...globalSeo, meta_description: e.target.value })}
+                  hint={`${globalSeo.meta_description.length} / 160 recommended characters`}
                 />
+                <div className="za-form-row">
+                  <Input
+                    label="Meta Keywords"
+                    value={globalSeo.meta_keywords}
+                    onChange={(e) => setGlobalSeo({ ...globalSeo, meta_keywords: e.target.value })}
+                  />
+                  <Input
+                    label="Canonical Base URL"
+                    placeholder="https://zainussunnaacademy.com"
+                    value={globalSeo.canonical_url}
+                    onChange={(e) => setGlobalSeo({ ...globalSeo, canonical_url: e.target.value })}
+                  />
+                </div>
+                <div className="za-form-row">
+                  <Input
+                    label="Open Graph Title"
+                    value={globalSeo.og_title}
+                    onChange={(e) => setGlobalSeo({ ...globalSeo, og_title: e.target.value })}
+                  />
+                  <Input
+                    label="Open Graph Description"
+                    value={globalSeo.og_description}
+                    onChange={(e) => setGlobalSeo({ ...globalSeo, og_description: e.target.value })}
+                  />
+                </div>
+                <ImageField
+                  label="Open Graph Share Image"
+                  value={globalSeo.ogImageUrl}
+                  file={globalSeo.ogImageFile}
+                  allowLibrary={false}
+                  onFileChange={(f) => setGlobalSeo({ ...globalSeo, ogImageFile: f })}
+                />
+                <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
+                  <Switch
+                    checked={globalSeo.robots_index}
+                    onChange={(val) => setGlobalSeo({ ...globalSeo, robots_index: val })}
+                    label="Allow search engines to index site"
+                  />
+                  <Switch
+                    checked={globalSeo.robots_follow}
+                    onChange={(val) => setGlobalSeo({ ...globalSeo, robots_follow: val })}
+                    label="Allow search engines to follow links"
+                  />
+                </div>
+              </form>
+            </PanelBody>
+          </Panel>
+
+          <Panel>
+            <PanelHeader
+              title="Search Result Preview"
+              subtitle="Live snippet rendering as you edit"
+              actions={<Search size={15} style={{ color: "var(--za-fg-muted)" }} />}
+            />
+            <PanelBody className="za-form-stack">
+              <div className="za-serp-preview">
+                <div className="za-serp-url">
+                  {globalSeo.canonical_url || "https://zainussunnaacademy.com"}
+                </div>
+                <div className="za-serp-title">
+                  {globalSeo.meta_title || "Zainussunna Academy • Structured Islamic Education"}
+                </div>
+                <div className="za-serp-desc">
+                  {globalSeo.meta_description ||
+                    "Authentic classical Islamic scholarship and Hifz education in a disciplined academy environment."}
+                </div>
               </div>
-              <div className="za-form-row">
-                <Input
-                  label="Open Graph Title"
-                  value={globalSeo.og_title}
-                  onChange={(e) => setGlobalSeo({ ...globalSeo, og_title: e.target.value })}
-                />
-                <Input
-                  label="Open Graph Description"
-                  value={globalSeo.og_description}
-                  onChange={(e) => setGlobalSeo({ ...globalSeo, og_description: e.target.value })}
-                />
+
+              <div className="za-og-preview">
+                <div className="za-og-media">
+                  {globalSeo.ogImageFile || globalSeo.ogImageUrl ? (
+                    <img
+                      src={
+                        globalSeo.ogImageFile
+                          ? URL.createObjectURL(globalSeo.ogImageFile)
+                          : cmsApi.getMediaUrl(globalSeo.ogImageUrl)
+                      }
+                      alt="Open Graph Preview"
+                    />
+                  ) : (
+                    <Globe size={28} style={{ color: "var(--za-fg-muted)" }} />
+                  )}
+                </div>
+                <div className="za-og-body">
+                  <span className="za-og-domain">zainussunnaacademy.com</span>
+                  <div className="za-og-title">
+                    {globalSeo.og_title || globalSeo.meta_title || "Zainussunna Academy"}
+                  </div>
+                  <div className="za-og-desc">
+                    {globalSeo.og_description ||
+                      globalSeo.meta_description ||
+                      "Structured Islamic education with authentic classical scholarship."}
+                  </div>
+                </div>
               </div>
-              <ImageField
-                label="Open Graph Share Image"
-                value={globalSeo.ogImageUrl}
-                file={globalSeo.ogImageFile}
-                allowLibrary={false}
-                onFileChange={(f) => setGlobalSeo({ ...globalSeo, ogImageFile: f })}
-              />
-              <div style={{ display: "flex", gap: 24, flexWrap: "wrap" }}>
-                <Switch
-                  checked={globalSeo.robots_index}
-                  onChange={(val) => setGlobalSeo({ ...globalSeo, robots_index: val })}
-                  label="Allow search engines to index site"
-                />
-                <Switch
-                  checked={globalSeo.robots_follow}
-                  onChange={(val) => setGlobalSeo({ ...globalSeo, robots_follow: val })}
-                  label="Allow search engines to follow links"
-                />
+
+              <div style={{ fontSize: 12, color: "var(--za-fg-secondary)", display: "flex", flexDirection: "column", gap: 6 }}>
+                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                  <span>Title Length</span>
+                  <strong>{globalSeo.meta_title.length} chars</strong>
+                </div>
+                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                  <span>Description Length</span>
+                  <strong>{globalSeo.meta_description.length} chars</strong>
+                </div>
+                <div style={{ display: "flex", justifyContent: "space-between" }}>
+                  <span>Robots Directive</span>
+                  <strong>
+                    {globalSeo.robots_index ? "index" : "noindex"},{" "}
+                    {globalSeo.robots_follow ? "follow" : "nofollow"}
+                  </strong>
+                </div>
               </div>
-            </form>
-          </PanelBody>
-        </Panel>
+            </PanelBody>
+          </Panel>
+        </div>
       )}
 
       {tab === "overrides" && (

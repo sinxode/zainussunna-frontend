@@ -28,9 +28,14 @@ export const DataTable = ({
     );
   }
 
+  const primaryCol = columns[0];
+  const actionCol = columns.find((c) => c.key === "actions");
+  const metaCols = columns.slice(1).filter((c) => c.key !== "actions");
+
   return (
     <div>
-      <div className="za-table-wrap">
+      {/* Desktop Table */}
+      <div className="za-table-wrap za-desktop-table">
         <table className="za-table">
           <thead>
             <tr>
@@ -63,6 +68,48 @@ export const DataTable = ({
             })}
           </tbody>
         </table>
+      </div>
+
+      {/* Mobile Stacked Cards (zero horizontal overflow) */}
+      <div className="za-mobile-table-list">
+        {data.map((row, idx) => {
+          const key = typeof rowKey === "function" ? rowKey(row) : row[rowKey] ?? idx;
+          return (
+            <div
+              key={key}
+              className={`za-mobile-table-card ${onRowClick ? "is-clickable" : ""}`}
+              onClick={onRowClick ? () => onRowClick(row) : undefined}
+            >
+              {primaryCol && (
+                <div className="za-mobile-card-head">
+                  {primaryCol.render ? primaryCol.render(row) : row[primaryCol.key]}
+                </div>
+              )}
+
+              {metaCols.length > 0 && (
+                <div className="za-mobile-card-meta">
+                  {metaCols.map((col) => (
+                    <div key={col.key} className="za-mobile-card-row">
+                      {col.label && <span className="za-mobile-card-label">{col.label}</span>}
+                      <span className="za-mobile-card-value">
+                        {col.render ? col.render(row) : row[col.key]}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {actionCol && (
+                <div
+                  className="za-mobile-card-actions"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  {actionCol.render ? actionCol.render(row) : null}
+                </div>
+              )}
+            </div>
+          );
+        })}
       </div>
 
       {pagination && pagination.totalPages > 1 && (

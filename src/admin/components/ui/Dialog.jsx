@@ -89,7 +89,7 @@ export const ConfirmDialog = ({
         </>
       }
     >
-      <p style={{ fontSize: 14, color: "#29251F", lineHeight: 1.55 }}>
+      <p style={{ fontSize: 14, color: "var(--za-fg-secondary)", lineHeight: 1.55 }}>
         {description}
       </p>
     </Dialog>

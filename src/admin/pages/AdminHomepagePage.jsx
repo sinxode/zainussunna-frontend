@@ -27,7 +27,6 @@ import {
   PanelHeader,
   Select,
   Switch,
-  Tabs,
   Textarea,
   useToast,
 } from "../components/ui";
@@ -164,7 +163,7 @@ export const AdminHomepagePage = () => {
     try {
       await cmsApi.saveHomepageDraft(draft);
       const tokenRes = await cmsApi.createPreviewToken("homepage");
-      window.open(tokenRes.preview_path || "/", "_blank", "noopener,noreferrer");
+      window.open(cmsApi.getPublicSiteUrl(tokenRes.preview_path || "/"), "_blank", "noopener,noreferrer");
     } catch (err) {
       addToast({ type: "error", title: "Could not open preview", description: err.message });
     }
@@ -278,8 +277,32 @@ export const AdminHomepagePage = () => {
         }
       />
 
-      <Tabs tabs={HOMEPAGE_TABS} activeTab={activeTab} onChange={setActiveTab} />
+      <div className="za-settings-shell">
+        <nav className="za-settings-rail" aria-label="Homepage Sections">
+          {HOMEPAGE_TABS.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              className={`za-rail-btn ${activeTab === t.id ? "is-active" : ""}`}
+              onClick={() => setActiveTab(t.id)}
+            >
+              <span>{t.label}</span>
+              {t.id !== "layout" && t.id !== "featured" && t.id !== "cta_contact" && (
+                <span
+                  style={{
+                    width: 7,
+                    height: 7,
+                    borderRadius: "50%",
+                    backgroundColor: visibility[t.id] !== false ? "var(--za-success)" : "var(--za-fg-muted)",
+                    flexShrink: 0,
+                  }}
+                />
+              )}
+            </button>
+          ))}
+        </nav>
 
+        <div style={{ minWidth: 0 }}>
       {activeTab === "hero" && (
         <Panel>
           <PanelHeader
@@ -748,15 +771,15 @@ export const AdminHomepagePage = () => {
                         alignItems: "center",
                         justifyContent: "space-between",
                         padding: "10px 12px",
-                        border: "1px solid #E7DED0",
-                        borderRadius: 8,
-                        backgroundColor: selected ? "#FAF7F2" : "#FFFFFF",
+                        border: selected ? "1px solid var(--za-accent)" : "1px solid var(--za-border)",
+                        borderRadius: 10,
+                        backgroundColor: selected ? "var(--za-accent-soft)" : "var(--za-surface)",
                         cursor: "pointer",
                       }}
                     >
                       <div>
-                        <div style={{ fontWeight: 600, fontSize: 13 }}>{prog.name}</div>
-                        <div style={{ fontSize: 12, color: "#6E655A" }}>{prog.subtitle}</div>
+                        <div style={{ fontWeight: 600, fontSize: 13, color: "var(--za-fg)" }}>{prog.name}</div>
+                        <div style={{ fontSize: 12, color: "var(--za-fg-secondary)" }}>{prog.subtitle}</div>
                       </div>
                       <input
                         type="checkbox"
@@ -818,15 +841,15 @@ export const AdminHomepagePage = () => {
                         alignItems: "center",
                         justifyContent: "space-between",
                         padding: "9px 12px",
-                        border: "1px solid #E7DED0",
-                        borderRadius: 8,
-                        backgroundColor: selected ? "#FAF7F2" : "#FFFFFF",
+                        border: selected ? "1px solid var(--za-accent)" : "1px solid var(--za-border)",
+                        borderRadius: 10,
+                        backgroundColor: selected ? "var(--za-accent-soft)" : "var(--za-surface)",
                         cursor: "pointer",
                       }}
                     >
                       <div>
-                        <div style={{ fontWeight: 600, fontSize: 13 }}>{f.name}</div>
-                        <div style={{ fontSize: 12, color: "#6E655A" }}>{f.role}</div>
+                        <div style={{ fontWeight: 600, fontSize: 13, color: "var(--za-fg)" }}>{f.name}</div>
+                        <div style={{ fontSize: 12, color: "var(--za-fg-secondary)" }}>{f.role}</div>
                       </div>
                       <input
                         type="checkbox"
@@ -990,16 +1013,16 @@ export const AdminHomepagePage = () => {
                   alignItems: "center",
                   justifyContent: "space-between",
                   padding: "12px 14px",
-                  border: "1px solid #E7DED0",
+                  border: "1px solid var(--za-border)",
                   borderRadius: 10,
-                  backgroundColor: "#FAF7F2",
+                  backgroundColor: "var(--za-surface-secondary)",
                   gap: 12,
                 }}
               >
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                   <CheckCircle2
                     size={16}
-                    style={{ color: visibility[key] !== false ? "#166534" : "#8C8275" }}
+                    style={{ color: visibility[key] !== false ? "var(--za-success)" : "var(--za-fg-muted)" }}
                   />
                   <span style={{ fontWeight: 600, fontSize: 14 }}>
                     {SECTION_LABELS[key] || key}
@@ -1039,6 +1062,8 @@ export const AdminHomepagePage = () => {
           </PanelBody>
         </Panel>
       )}
+        </div>
+      </div>
 
       <ConfirmDialog
         open={discardOpen}
@@ -1092,27 +1117,27 @@ export const AdminHomepagePage = () => {
           {visibility.stats !== false && stats.length > 0 && (
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: 10 }}>
               {stats.map((s, i) => (
-                <div key={i} style={{ padding: 14, borderRadius: 10, border: "1px solid #E7DED0", backgroundColor: "#FAF7F2", textAlign: "center" }}>
+                <div key={i} style={{ padding: 14, borderRadius: 10, border: "1px solid var(--za-border)", backgroundColor: "var(--za-surface-secondary)", textAlign: "center" }}>
                   <div style={{ fontSize: 20, fontWeight: 700, color: "#0B132B" }}>{s.value}{s.suffix}</div>
-                  <div style={{ fontSize: 12, color: "#6E655A" }}>{s.label}</div>
+                  <div style={{ fontSize: 12, color: "var(--za-fg-secondary)" }}>{s.label}</div>
                 </div>
               ))}
             </div>
           )}
 
           {visibility.about !== false && (
-            <div style={{ padding: 18, borderRadius: 10, border: "1px solid #E7DED0", backgroundColor: "#FFFFFF" }}>
+            <div style={{ padding: 18, borderRadius: 10, border: "1px solid var(--za-border)", backgroundColor: "var(--za-surface)" }}>
               <div style={{ fontSize: 11, color: "#A68A2D", fontWeight: 700 }}>{about.overline}</div>
               <h3 style={{ fontSize: 18, marginTop: 4 }}>{about.heading}</h3>
-              <p style={{ fontSize: 13, color: "#29251F", marginTop: 6 }}>{about.description}</p>
+              <p style={{ fontSize: 13, color: "var(--za-fg-secondary)", marginTop: 6 }}>{about.description}</p>
             </div>
           )}
 
           {visibility.cta !== false && (
-            <div style={{ padding: 18, borderRadius: 10, border: "1px solid #E7DED0", backgroundColor: "#FAF7F2" }}>
+            <div style={{ padding: 18, borderRadius: 10, border: "1px solid var(--za-border)", backgroundColor: "var(--za-surface-secondary)" }}>
               <div style={{ fontSize: 11, color: "#A68A2D", fontWeight: 700 }}>{cta.overline}</div>
               <h3 style={{ fontSize: 18, marginTop: 4 }}>{cta.heading}</h3>
-              <p style={{ fontSize: 13, color: "#29251F", marginTop: 6 }}>{cta.description}</p>
+              <p style={{ fontSize: 13, color: "var(--za-fg-secondary)", marginTop: 6 }}>{cta.description}</p>
             </div>
           )}
         </div>

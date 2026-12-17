@@ -5,20 +5,25 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   ChevronRight,
+  ChevronDown,
   ExternalLink,
   Eye,
   Bell,
   ShieldCheck,
   LogOut,
   Inbox,
+  Search,
+  History,
 } from "lucide-react";
 import { Button, Dropdown } from "../components/ui";
+import { cmsApi } from "../services/cmsApi";
 
 export const AdminTopbar = ({
   currentItem,
   collapsed,
   onToggleCollapse,
   onOpenMobile,
+  onOpenSearch,
   user,
   notifications = [],
   onRequestLogout,
@@ -68,8 +73,21 @@ export const AdminTopbar = ({
       </div>
 
       <div className="za-topbar-right">
+        {onOpenSearch && (
+          <button
+            type="button"
+            className="za-topbar-search-btn"
+            onClick={onOpenSearch}
+            aria-label="Quick search modules"
+          >
+            <Search size={14} />
+            <span className="za-search-placeholder">Search workspace...</span>
+            <kbd className="za-kbd">⌘K</kbd>
+          </button>
+        )}
+
         <a
-          href={previewPath}
+          href={cmsApi.getPublicSiteUrl(previewPath)}
           target="_blank"
           rel="noopener noreferrer"
           className="za-btn za-btn-secondary za-btn-sm"
@@ -80,7 +98,7 @@ export const AdminTopbar = ({
         </a>
 
         <a
-          href="/"
+          href={cmsApi.getPublicSiteUrl("/")}
           target="_blank"
           rel="noopener noreferrer"
           className="za-btn za-btn-ghost za-btn-sm"
@@ -93,28 +111,38 @@ export const AdminTopbar = ({
         <Dropdown
           align="right"
           header={{
-            title: "Notifications",
+            title: "Recent Activity",
             subtitle:
               notifications.length > 0
-                ? `${notifications.length} recent update(s)`
-                : "No unread notifications",
+                ? `${notifications.length} latest CMS event(s)`
+                : "No recent CMS events",
           }}
           trigger={({ toggle }) => (
-            <Button
-              variant="ghost"
-              size="sm"
-              iconOnly
+            <button
+              type="button"
+              className="za-btn za-btn-ghost za-btn-sm za-btn-icon"
+              style={{ position: "relative" }}
               onClick={toggle}
               aria-label="Notifications"
-              icon={<Bell size={16} />}
-            />
+            >
+              <Bell size={16} />
+              {notifications.length > 0 && <span className="za-notif-dot" aria-hidden="true" />}
+            </button>
           )}
           items={
             notifications.length > 0
-              ? notifications.map((n) => ({
-                  label: n.title,
-                  onClick: () => n.path && navigate(n.path),
-                }))
+              ? [
+                  ...notifications.slice(0, 5).map((n) => ({
+                    label: `${n.action}: ${n.resource_label || n.resource_type}`,
+                    onClick: () => navigate("/admin/activity"),
+                  })),
+                  { divider: true },
+                  {
+                    label: "View Full Activity History",
+                    icon: <History size={14} />,
+                    onClick: () => navigate("/admin/activity"),
+                  },
+                ]
               : [
                   {
                     label: "You're all caught up",
@@ -129,33 +157,37 @@ export const AdminTopbar = ({
           align="right"
           header={{
             title: user?.name || user?.username || "Administrator",
-            subtitle: user?.roleLabel || "Super Admin",
+            subtitle: user?.email || user?.role_label || "Super Admin",
           }}
           trigger={({ toggle }) => (
             <button
               type="button"
-              className="za-btn za-btn-ghost za-btn-sm"
-              style={{ padding: "0 6px", gap: 6 }}
+              className="za-topbar-user-pill"
               onClick={toggle}
               aria-label="Profile menu"
             >
               <span
                 className="za-avatar"
-                style={{ width: 26, height: 26, fontSize: 11 }}
+                style={{ width: 28, height: 28, fontSize: 11 }}
               >
                 {initials}
               </span>
+              <div className="za-topbar-user-info">
+                <strong>{user?.name || user?.username || "Administrator"}</strong>
+                <span>{user?.role_label || "Super Admin"}</span>
+              </div>
+              <ChevronDown size={13} style={{ color: "var(--za-fg-muted)" }} />
             </button>
           )}
           items={[
             {
-              label: "Account & Security",
+              label: "Account Settings",
               icon: <ShieldCheck size={15} />,
               onClick: () => navigate("/admin/account"),
             },
             {
               label: "Activity History",
-              icon: <Eye size={15} />,
+              icon: <History size={15} />,
               onClick: () => navigate("/admin/activity"),
             },
             { divider: true },
